@@ -7,6 +7,7 @@ const { env } = require('../config/env');
  * Authorization Bearer header (for API/mobile clients).
  * Verifies the token, loads the user, and attaches to req.user.
  */
+
 const protect = async (req, res, next) => {
   try {
     let token = req.cookies?.token;

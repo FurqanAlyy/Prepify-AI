@@ -832,7 +832,6 @@ npm install -g pm2
 cd server && pm2 start server.js --name prepify-api
 pm2 save && pm2 startup
 ```
-
 ### Option B — Separate Services
 
 - **Frontend**: Vercel or Netlify — connect repo or drop `client/dist`

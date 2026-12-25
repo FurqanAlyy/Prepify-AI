@@ -52,7 +52,7 @@ AI-powered interview preparation platform built on the MERN stack with Google Ge
 | AI | Google Gemini 2.5 Flash | Resume analysis, question generation, answer evaluation, coaching |
 | Validation | Zod | Schema validation on client and server |
 | Security | Helmet, express-rate-limit | HTTP headers, rate limiting |
-| Icons | lucide-react | UI icons |
+| Icons | Phosphor for React | Navigation and action icons |
 | Notifications | react-hot-toast | User feedback toasts |
 
 ---
@@ -746,7 +746,8 @@ POST /sessions/:id/ats-analyze
 | `MONGO_URI` | Yes | — | MongoDB connection string (local or Atlas) |
 | `JWT_SECRET` | Yes | — | Random secret ≥32 chars — `openssl rand -base64 32` |
 | `JWT_EXPIRES_IN` | No | `7d` | Token lifetime |
-| `GEMINI_API_KEY` | Yes | — | From [Google AI Studio](https://aistudio.google.com/app/apikey) |
+| `GEMINI_MODEL` | No | `gemini-2.5-flash` | Gemini model ID |
+| `GEMINI_API_KEY` | For AI features | — | From [Google AI Studio](https://aistudio.google.com/app/apikey) |
 | `CLIENT_URL` | Yes | — | Frontend origin, comma-separated for multiple |
 | `PORT` | No | `5000` | Server port |
 | `NODE_ENV` | No | `development` | `development` \| `production` \| `test` |
@@ -763,7 +764,7 @@ POST /sessions/:id/ats-analyze
 
 ### Prerequisites
 
-- Node.js v18+
+- Node.js 22.13+ or 24 LTS
 - npm v9+
 - MongoDB (local or [Atlas](https://www.mongodb.com/atlas))
 - Google Gemini API key ([AI Studio](https://aistudio.google.com/app/apikey))
@@ -782,7 +783,7 @@ cd server
 npm install
 
 # Create and fill .env
-cp .env.example .env   # if example exists, otherwise create manually
+cp .env.example .env
 # Required: MONGO_URI, JWT_SECRET, GEMINI_API_KEY, CLIENT_URL
 
 npm run dev   # nodemon — runs on http://localhost:5000
@@ -863,3 +864,19 @@ pm2 save && pm2 startup
 | 6 | ATS Optimizer — heuristic + AI scoring | ✅ |
 | 7 | Analytics dashboard — trends, mastery, weak areas | ✅ |
 | 8 | Polish — error handling, dark mode, responsive UI | ✅ |
+
+
+### Tests
+
+Run the parser, configuration, and scoring checks with `npm test` from `server/`.
+
+With Node.js, npm and `mongod` on PATH, run the following from `client/` after installing dependencies in both packages.
+
+```sh
+npx playwright install chromium
+npm run lint
+npm test
+npm run build
+```
+
+Use `PLAYWRIGHT_CHANNEL=chrome npm test` to use an installed Google Chrome. Tests start their own web client, API and disposable MongoDB on ports 5193, 5093 and 27953. They substitute deterministic Gemini responses and require no API key. For live analysis, set `GEMINI_API_KEY` in `server/.env` and restart the API.

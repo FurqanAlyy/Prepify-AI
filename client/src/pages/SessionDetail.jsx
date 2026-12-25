@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import {
-  ArrowLeft, Sparkles, RefreshCw, FileText,
-  Briefcase, Building2, Clock, AlertCircle, Loader2, Mic,
-} from 'lucide-react';
+import { ArrowLeft } from '@phosphor-icons/react/ArrowLeft';
+import { Intersect } from '@phosphor-icons/react/Intersect';
+import { ArrowsClockwise } from '@phosphor-icons/react/ArrowsClockwise';
+import { FileText } from '@phosphor-icons/react/FileText';
+import { BriefcaseMetal } from '@phosphor-icons/react/BriefcaseMetal';
+import { Buildings } from '@phosphor-icons/react/Buildings';
+import { Clock } from '@phosphor-icons/react/Clock';
+import { WarningCircle } from '@phosphor-icons/react/WarningCircle';
+import { CircleNotch } from '@phosphor-icons/react/CircleNotch';
+import { Microphone } from '@phosphor-icons/react/Microphone';
 import toast from 'react-hot-toast';
 import { getSessionByIdApi } from '../api/sessionApi';
 import { analyzeSessionApi } from '../api/matchApi';
@@ -14,15 +20,15 @@ import Recommendations from '../components/Recommendations';
 // ── Status badge ─────────────────────────────────────────────────────────────
 
 const STATUS = {
-  draft:         { cls: 'bg-neutral-700 text-neutral-300',   label: 'Draft' },
-  'in-progress': { cls: 'bg-yellow-500/20 text-yellow-400',  label: 'In Progress' },
-  completed:     { cls: 'bg-green-500/20 text-green-400',    label: 'Completed' },
+  draft:         { cls: 'bg-line text-ink',   label: 'Draft' },
+  'in-progress': { cls: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400',  label: 'In Progress' },
+  completed:     { cls: 'bg-earth-500/20 text-earth-700 dark:text-earth-400',    label: 'Completed' },
 };
 
 // ── Loading skeletons ─────────────────────────────────────────────────────────
 
 function Skeleton({ className }) {
-  return <div className={`bg-neutral-800 rounded-xl animate-pulse ${className}`} />;
+  return <div className={`bg-inset rounded-xl animate-pulse ${className}`} />;
 }
 
 function PageSkeleton() {
@@ -44,8 +50,8 @@ function AnalysisSkeleton() {
   return (
     <div className="space-y-4 animate-fade-in">
       <div className="flex items-center gap-3 py-2">
-        <Loader2 size={18} className="animate-spin text-primary-400" />
-        <span className="text-neutral-300 text-sm font-medium">
+        <CircleNotch size={18} className="animate-spin text-primary-700 dark:text-primary-400" />
+        <span className="text-ink text-sm font-medium">
           Analyzing your fit with Gemini 2.5 Flash…
         </span>
       </div>
@@ -65,9 +71,9 @@ function InfoRow({ icon: Icon, label, value }) {
   if (!value) return null;
   return (
     <div className="flex items-center gap-3 text-sm">
-      <Icon size={15} className="text-neutral-500 shrink-0" />
-      <span className="text-neutral-400">{label}:</span>
-      <span className="text-neutral-200 font-medium">{value}</span>
+      <Icon size={15} className="text-muted shrink-0" />
+      <span className="text-muted">{label}:</span>
+      <span className="text-ink font-medium">{value}</span>
     </div>
   );
 }
@@ -120,9 +126,9 @@ export default function SessionDetail() {
   if (!session) {
     return (
       <div className="text-center py-20">
-        <AlertCircle size={40} className="mx-auto mb-4 text-neutral-600" />
-        <p className="text-neutral-400">Session not found</p>
-        <Link to="/sessions" className="text-primary-400 text-sm mt-2 inline-block hover:underline">
+        <WarningCircle size={40} className="mx-auto mb-4 text-muted" />
+        <p className="text-muted">Session not found</p>
+        <Link to="/sessions" className="text-primary-700 dark:text-primary-400 text-sm mt-2 inline-block hover:underline">
           Back to sessions
         </Link>
       </div>
@@ -135,32 +141,32 @@ export default function SessionDetail() {
   return (
     <div className="animate-fade-in max-w-3xl mx-auto">
       {/* ── Header ── */}
-      <div className="flex items-center gap-4 mb-6">
-        <Link to="/sessions" className="text-neutral-400 hover:text-neutral-200 transition-colors">
+      <div className="flex flex-wrap items-center gap-4 mb-6">
+        <Link to="/sessions" className="text-muted hover:text-ink transition-colors">
           <ArrowLeft size={20} />
         </Link>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-xl font-bold text-white truncate">{session.resumeFileName}</h1>
+            <h1 className="text-xl font-bold text-ink truncate">{session.resumeFileName}</h1>
             <span className={`text-xs px-2.5 py-1 rounded-full font-medium shrink-0 ${status.cls}`}>
               {status.label}
             </span>
           </div>
-          <div className="flex items-center gap-1 text-neutral-500 text-xs mt-1">
+          <div className="flex items-center gap-1 text-muted text-xs mt-1">
             <Clock size={11} />
             {new Date(session.createdAt).toLocaleString()}
           </div>
         </div>
 
         {/* Action buttons */}
-        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+        <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
           {isAnalyzed && !isAnalyzing && (
             <button
               onClick={() => handleAnalyze(true)}
               title="Re-analyze"
-              className="flex items-center gap-1.5 text-xs text-neutral-400 hover:text-neutral-200 border border-neutral-700 hover:border-neutral-600 px-3 py-1.5 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 text-xs text-muted hover:text-ink border border-line hover:border-line px-3 py-1.5 rounded-lg transition-colors"
             >
-              <RefreshCw size={13} />
+              <ArrowsClockwise size={13} />
               Re-analyze
             </button>
           )}
@@ -169,7 +175,7 @@ export default function SessionDetail() {
               onClick={() => handleAnalyze(false)}
               className="flex items-center gap-2 bg-primary-600 hover:bg-primary-500 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
             >
-              <Sparkles size={15} />
+              <Intersect size={15} />
               Analyze Match
             </button>
           )}
@@ -177,7 +183,7 @@ export default function SessionDetail() {
             to={`/sessions/${id}/interview`}
             className="flex items-center gap-2 bg-accent-600 hover:bg-accent-500 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
           >
-            <Mic size={15} />
+            <Microphone size={15} />
             Practice Interview
           </Link>
         </div>
@@ -185,9 +191,9 @@ export default function SessionDetail() {
 
       {/* ── Session meta ── */}
       {(session.jobTitle || session.company) && (
-        <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 mb-4 space-y-2">
-          <InfoRow icon={Briefcase} label="Role"    value={session.jobTitle} />
-          <InfoRow icon={Building2} label="Company" value={session.company} />
+        <div className="bg-surface border border-line rounded-xl p-4 mb-4 space-y-2">
+          <InfoRow icon={BriefcaseMetal} label="Role"    value={session.jobTitle} />
+          <InfoRow icon={Buildings} label="Company" value={session.company} />
         </div>
       )}
 
@@ -207,18 +213,18 @@ export default function SessionDetail() {
         /* ── Not yet analyzed — CTA ── */
         <div className="bg-primary-500/5 border border-primary-500/20 rounded-xl p-8 text-center mb-4">
           <div className="w-14 h-14 bg-primary-600/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Sparkles size={26} className="text-primary-400" />
+            <Intersect size={26} className="text-primary-700 dark:text-primary-400" />
           </div>
-          <h2 className="text-white font-semibold mb-2">Ready to analyze</h2>
-          <p className="text-neutral-400 text-sm mb-6 max-w-sm mx-auto">
-            Gemini 2.5 Flash will extract skills from your resume, compare them against
+          <h2 className="text-ink font-semibold mb-2">Ready to analyze</h2>
+          <p className="text-muted text-sm mb-6 max-w-sm mx-auto">
+            Gemini will extract skills from your resume, compare them against
             the job description, and generate a personalized improvement plan.
           </p>
           <button
             onClick={() => handleAnalyze(false)}
             className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-500 text-white font-semibold px-6 py-2.5 rounded-xl transition-colors"
           >
-            <Sparkles size={16} />
+            <Intersect size={16} />
             Analyze Match
           </button>
         </div>
@@ -226,11 +232,11 @@ export default function SessionDetail() {
 
       {/* ── Collapsible raw text (always available) ── */}
       <details className="mt-4 group">
-        <summary className="flex items-center gap-2 text-xs text-neutral-500 hover:text-neutral-300 cursor-pointer select-none py-2 transition-colors">
+        <summary className="flex items-center gap-2 text-xs text-muted hover:text-ink cursor-pointer select-none py-2 transition-colors">
           <FileText size={13} />
           View extracted resume text
         </summary>
-        <pre className="mt-2 p-4 bg-neutral-900 border border-neutral-800 rounded-xl text-neutral-500 text-xs leading-relaxed whitespace-pre-wrap font-mono max-h-56 overflow-y-auto">
+        <pre className="mt-2 p-4 bg-surface border border-line rounded-xl text-muted text-xs leading-relaxed whitespace-pre-wrap font-mono max-h-56 overflow-y-auto">
           {session.resumeText}
         </pre>
       </details>

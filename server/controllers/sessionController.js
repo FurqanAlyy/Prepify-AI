@@ -1,4 +1,5 @@
 const Session = require('../models/Session');
+const Question = require('../models/Question');
 const { parseResume } = require('../utils/parseResume');
 
 const PAGE_SIZE = 10;
@@ -59,7 +60,7 @@ const createSession = async (req, res, next) => {
 const getSessions = async (req, res, next) => {
   try {
     const page = Math.max(1, parseInt(req.query.page) || 1);
-    const limit = Math.min(50, parseInt(req.query.limit) || PAGE_SIZE);
+    const limit = Math.max(1, Math.min(50, parseInt(req.query.limit) || PAGE_SIZE));
     const skip = (page - 1) * limit;
 
     const [sessions, total] = await Promise.all([
@@ -123,6 +124,7 @@ const deleteSession = async (req, res, next) => {
       throw new Error('Access denied');
     }
 
+    await Question.deleteMany({ session: session._id });
     await session.deleteOne();
 
     res.status(200).json({ success: true, message: 'Session deleted' });

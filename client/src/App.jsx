@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
 import useAuthStore from './store/authStore';
@@ -8,10 +8,11 @@ import PublicRoute from './routes/PublicRoute';
 
 import MainLayout from './components/layouts/MainLayout';
 import AuthLayout from './components/layouts/AuthLayout';
+import LoadingScreen from './components/common/LoadingScreen';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
-import Dashboard from './pages/Dashboard';
+
 import Sessions from './pages/Sessions';
 import NewSession from './pages/NewSession';
 import SessionDetail from './pages/SessionDetail';
@@ -19,9 +20,13 @@ import Interview from './pages/Interview';
 import InterviewSession from './pages/InterviewSession';
 import ATSOptimizer from './pages/ATSOptimizer';
 import ATSDetail from './pages/ATSDetail';
-import Analytics from './pages/Analytics';
+
 import Profile from './pages/Profile';
 import History from './pages/History';
+
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+
+const Analytics = lazy(() => import('./pages/Analytics'));
 
 export default function App() {
   const checkAuth = useAuthStore((s) => s.checkAuth);
@@ -37,16 +42,17 @@ export default function App() {
         position="top-right"
         toastOptions={{
           duration: 4000,
+          success: { iconTheme: { primary: 'var(--chart-earth)', secondary: 'rgb(var(--surface))' } },
           style: {
-            background: '#1e293b',
-            color: '#f1f5f9',
-            border: '1px solid #334155',
+            background: 'rgb(var(--surface))',
+            color: 'rgb(var(--ink))',
+            border: '1px solid rgb(var(--line))',
             borderRadius: '10px',
             fontSize: '14px',
           },
         }}
       />
-      <Routes>
+      <Suspense fallback={<LoadingScreen />}><Routes>
         {/* Public-only routes — redirect to /dashboard if already logged in */}
         <Route element={<PublicRoute />}>
           <Route element={<AuthLayout />}>
@@ -72,7 +78,8 @@ export default function App() {
             <Route path="/history"                     element={<History />} />
           </Route>
         </Route>
-      </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes></Suspense>
     </Router>
   );
 }

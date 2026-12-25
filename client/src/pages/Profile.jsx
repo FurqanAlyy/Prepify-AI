@@ -2,7 +2,14 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { User, Lock, Loader2, Check, FileText, Mic, Target, Flame } from 'lucide-react';
+import { User } from '@phosphor-icons/react/User';
+import { LockKey } from '@phosphor-icons/react/LockKey';
+import { CircleNotch } from '@phosphor-icons/react/CircleNotch';
+import { Check } from '@phosphor-icons/react/Check';
+import { FileText } from '@phosphor-icons/react/FileText';
+import { Microphone } from '@phosphor-icons/react/Microphone';
+import { Target } from '@phosphor-icons/react/Target';
+import { CalendarCheck } from '@phosphor-icons/react/CalendarCheck';
 import toast from 'react-hot-toast';
 import useAuthStore from '../store/authStore';
 import { updateProfileApi, changePasswordApi } from '../api/authApi';
@@ -33,7 +40,7 @@ const inputCls = (hasError) =>
 
 function Section({ title, children }) {
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-xl p-6">
+    <div className="bg-surface border border-gray-200 dark:border-neutral-800 rounded-xl p-6">
       <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-4">{title}</h2>
       {children}
     </div>
@@ -87,7 +94,7 @@ export default function Profile() {
     <div className="animate-fade-in max-w-2xl mx-auto space-y-5">
 
       {/* ── Header ── */}
-      <div className="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-xl p-6 flex items-center gap-5">
+      <div className="bg-surface border border-gray-200 dark:border-neutral-800 rounded-xl p-6 flex items-center gap-5">
         <div className="w-16 h-16 rounded-full bg-primary-600 flex items-center justify-center text-2xl font-bold text-white shrink-0">
           {avatarInitial}
         </div>
@@ -106,10 +113,10 @@ export default function Profile() {
           {[
             { label: 'Sessions',    value: overview.totalSessions,        icon: FileText, color: 'text-primary-400', bg: 'bg-primary-400/10' },
             { label: 'Avg Score',   value: overview.avgMatchScore != null ? `${Math.round(overview.avgMatchScore)}%` : '—', icon: Target, color: 'text-secondary-400', bg: 'bg-secondary-400/10' },
-            { label: 'Questions',   value: overview.totalQuestionsAnswered, icon: Mic, color: 'text-accent-400', bg: 'bg-accent-400/10' },
-            { label: 'Day Streak',  value: `${overview.streakDays}d`,    icon: Flame, color: 'text-orange-400', bg: 'bg-orange-400/10' },
+            { label: 'Questions',   value: overview.totalQuestionsAnswered, icon: Microphone, color: 'text-accent-400', bg: 'bg-accent-400/10' },
+            { label: 'Day Streak',  value: `${overview.streakDays}d`,    icon: CalendarCheck, color: 'text-orange-400', bg: 'bg-orange-400/10' },
           ].map(({ label, value, icon: Icon, color, bg }) => (
-            <div key={label} className="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-xl p-4 text-center">
+            <div key={label} className="bg-surface border border-gray-200 dark:border-neutral-800 rounded-xl p-4 text-center">
               <div className={`w-8 h-8 ${bg} rounded-lg flex items-center justify-center mx-auto mb-2`}>
                 <Icon size={16} className={color} />
               </div>
@@ -159,7 +166,7 @@ export default function Profile() {
             className="flex items-center gap-2 bg-primary-600 hover:bg-primary-500 disabled:opacity-60 text-white font-semibold px-5 py-2 rounded-lg text-sm transition-colors"
           >
             {nameForm.formState.isSubmitting
-              ? <Loader2 size={15} className="animate-spin" />
+              ? <CircleNotch size={15} className="animate-spin" />
               : <Check size={15} />}
             {nameForm.formState.isSubmitting ? 'Saving…' : 'Save Changes'}
           </button>
@@ -179,7 +186,7 @@ export default function Profile() {
                 {label}
               </label>
               <div className="relative">
-                <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-neutral-500 pointer-events-none" />
+                <LockKey size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-neutral-500 pointer-events-none" />
                 <input
                   id={id}
                   {...pwForm.register(field)}
@@ -201,8 +208,8 @@ export default function Profile() {
             className="flex items-center gap-2 bg-primary-600 hover:bg-primary-500 disabled:opacity-60 text-white font-semibold px-5 py-2 rounded-lg text-sm transition-colors"
           >
             {pwForm.formState.isSubmitting
-              ? <Loader2 size={15} className="animate-spin" />
-              : <Lock size={15} />}
+              ? <CircleNotch size={15} className="animate-spin" />
+              : <LockKey size={15} />}
             {pwForm.formState.isSubmitting ? 'Changing…' : 'Change Password'}
           </button>
         </form>

@@ -55,8 +55,8 @@ const errorHandler = (err, req, res, next) => {
     } else {
       message = err.message;
     }
-  } else if (err.status === 415) {
-    statusCode = 415;
+  } else if (Number.isInteger(err.status) && err.status >= 400 && err.status <= 599) {
+    statusCode = err.status;
   }
 
   res.status(statusCode).json({

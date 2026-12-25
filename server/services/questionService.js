@@ -49,6 +49,7 @@ Difficulty: ${difficulty === 'mixed' ? 'mix of easy, medium, and hard across que
 
 Requirements:
 - Questions must be specific to this candidate's background and target role — not generic
+- Write each question in one or two sentences and give one to three short expected topic labels
 - No repeated topics across questions
 - Each question must test a distinct competency
 - Technical questions must reference technologies explicitly mentioned in the JD or resume
@@ -115,7 +116,34 @@ Return ONLY valid JSON:
 const generateQuestions = async (resumeText, jdText, count, difficulty, distribution) => {
   const result = await generateJSON(
     GENERATE_PROMPT(resumeText, jdText, count, difficulty, distribution),
-    questionsResponseSchema
+    questionsResponseSchema.refine(({ questions }) =>
+      questions.length === count && Object.entries(distribution).every(([category, total]) =>
+        questions.filter((q) => q.category === category).length === total
+      ) && questions.every((q) => difficulty === 'mixed' || q.difficulty === difficulty),
+      'Generated questions must match the requested count, category mix and difficulty'
+    ),
+    {
+      maxOutputTokens: 16384,
+      responseSchema: {
+        type: 'OBJECT',
+        required: ['questions'],
+        properties: {
+          questions: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              required: ['questionText', 'category', 'difficulty', 'expectedTopics'],
+              properties: {
+                questionText: { type: 'STRING' },
+                category: { type: 'STRING', enum: ['behavioral', 'technical', 'situational'] },
+                difficulty: { type: 'STRING', enum: ['easy', 'medium', 'hard'] },
+                expectedTopics: { type: 'ARRAY', items: { type: 'STRING' } },
+              },
+            },
+          },
+        },
+      },
+    }
   );
   return result.questions;
 };

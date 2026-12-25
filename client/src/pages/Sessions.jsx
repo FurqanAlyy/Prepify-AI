@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, FileText, Clock, ChevronRight, Trash2, Loader2 } from 'lucide-react';
+import { Plus } from '@phosphor-icons/react/Plus';
+import { FileText } from '@phosphor-icons/react/FileText';
+import { Clock } from '@phosphor-icons/react/Clock';
+import { CaretRight } from '@phosphor-icons/react/CaretRight';
+import { TrashSimple } from '@phosphor-icons/react/TrashSimple';
+import { CircleNotch } from '@phosphor-icons/react/CircleNotch';
 import toast from 'react-hot-toast';
 import { getSessionsApi, deleteSessionApi } from '../api/sessionApi';
 
 const STATUS_STYLES = {
-  draft:       'bg-neutral-700 text-neutral-300',
-  'in-progress': 'bg-yellow-500/20 text-yellow-400',
-  completed:   'bg-green-500/20 text-green-400',
+  draft:       'bg-line text-ink',
+  'in-progress': 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400',
+  completed:   'bg-earth-500/20 text-earth-700 dark:text-earth-400',
 };
 
 function SessionCard({ session, onDelete }) {
@@ -31,22 +36,22 @@ function SessionCard({ session, onDelete }) {
   return (
     <Link
       to={`/sessions/${session._id}`}
-      className="flex items-center gap-4 p-5 bg-neutral-900 border border-neutral-800 rounded-xl hover:border-neutral-700 transition-colors group"
+      className="flex items-center gap-4 p-5 bg-surface border border-line rounded-xl hover:border-line transition-colors group"
     >
       <div className="w-10 h-10 bg-primary-500/10 rounded-lg flex items-center justify-center shrink-0">
-        <FileText size={18} className="text-primary-400" />
+        <FileText size={18} className="text-primary-700 dark:text-primary-400" />
       </div>
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1">
-          <p className="text-sm font-medium text-white truncate">
+          <p className="text-sm font-medium text-ink truncate">
             {session.resumeFileName}
           </p>
           <span className={`text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${STATUS_STYLES[session.status]}`}>
             {session.status}
           </span>
         </div>
-        <div className="flex items-center gap-3 text-xs text-neutral-500">
+        <div className="flex items-center gap-3 text-xs text-muted">
           {(session.jobTitle || session.company) && (
             <span className="truncate">
               {[session.jobTitle, session.company].filter(Boolean).join(' @ ')}
@@ -57,7 +62,7 @@ function SessionCard({ session, onDelete }) {
             {new Date(session.createdAt).toLocaleDateString()}
           </span>
           {session.matchScore !== null && (
-            <span className="text-primary-400 font-medium shrink-0">
+            <span className="text-primary-700 dark:text-primary-400 font-medium shrink-0">
               {session.matchScore}% match
             </span>
           )}
@@ -68,12 +73,12 @@ function SessionCard({ session, onDelete }) {
         <button
           onClick={handleDelete}
           disabled={deleting}
-          className="text-neutral-600 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100 p-1"
+          className="text-muted hover:text-red-400 transition-colors opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 p-1"
           aria-label="Delete session"
         >
-          {deleting ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />}
+          {deleting ? <CircleNotch size={15} className="animate-spin" /> : <TrashSimple size={15} />}
         </button>
-        <ChevronRight size={16} className="text-neutral-600 group-hover:text-neutral-400 transition-colors" />
+        <CaretRight size={16} className="text-muted group-hover:text-muted transition-colors" />
       </div>
     </Link>
   );
@@ -85,20 +90,19 @@ export default function Sessions() {
   const [pagination, setPagination] = useState(null);
   const [page, setPage] = useState(1);
 
-  const fetchSessions = async (p = 1) => {
-    setIsLoading(true);
-    try {
-      const res = await getSessionsApi({ page: p, limit: 10 });
-      setSessions(res.data.sessions);
-      setPagination(res.data.pagination);
-    } catch (err) {
-      toast.error(err.message || 'Failed to load sessions');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => { fetchSessions(page); }, [page]);
+  useEffect(() => {
+    let active = true;
+    getSessionsApi({ page, limit: 10 })
+      .then(({ data }) => {
+        if (active) {
+          setSessions(data.sessions);
+          setPagination(data.pagination);
+        }
+      })
+      .catch((err) => { if (active) toast.error(err.message || 'Failed to load sessions'); })
+      .finally(() => { if (active) setIsLoading(false); });
+    return () => { active = false; };
+  }, [page]);
 
   const handleDelete = (id) => setSessions((prev) => prev.filter((s) => s._id !== id));
 
@@ -107,8 +111,8 @@ export default function Sessions() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-white">Sessions</h1>
-          <p className="text-neutral-400 mt-1 text-sm">Your resume analysis sessions</p>
+          <h1 className="text-2xl font-bold text-ink">Sessions</h1>
+          <p className="text-muted mt-1 text-sm">Your resume analysis sessions</p>
         </div>
         <Link
           to="/sessions/new"
@@ -123,11 +127,11 @@ export default function Sessions() {
       {isLoading ? (
         <div className="space-y-3">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-20 bg-neutral-900 border border-neutral-800 rounded-xl animate-pulse" />
+            <div key={i} className="h-20 bg-surface border border-line rounded-xl animate-pulse" />
           ))}
         </div>
       ) : sessions.length === 0 ? (
-        <div className="text-center py-20 text-neutral-500">
+        <div className="text-center py-20 text-muted">
           <FileText size={40} className="mx-auto mb-4 opacity-30" />
           <p className="font-medium">No sessions yet</p>
           <p className="text-sm mt-1">Upload a resume to get started</p>
@@ -152,11 +156,11 @@ export default function Sessions() {
               {[...Array(pagination.pages)].map((_, i) => (
                 <button
                   key={i}
-                  onClick={() => setPage(i + 1)}
+                  onClick={() => { if (page !== i + 1) { setIsLoading(true); setPage(i + 1); } }}
                   className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
                     page === i + 1
                       ? 'bg-primary-600 text-white'
-                      : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'
+                      : 'bg-inset text-muted hover:bg-line'
                   }`}
                 >
                   {i + 1}

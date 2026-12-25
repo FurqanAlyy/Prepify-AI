@@ -5,10 +5,14 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
 } from 'recharts';
-import {
-  FileText, Mic, Brain, TrendingUp, ArrowRight,
-  Flame, Target, Plus, AlertCircle,
-} from 'lucide-react';
+import { FileText } from '@phosphor-icons/react/FileText';
+import { Microphone } from '@phosphor-icons/react/Microphone';
+import { BookOpenText } from '@phosphor-icons/react/BookOpenText';
+import { TrendUp } from '@phosphor-icons/react/TrendUp';
+import { ArrowRight } from '@phosphor-icons/react/ArrowRight';
+import { CalendarCheck } from '@phosphor-icons/react/CalendarCheck';
+import { Target } from '@phosphor-icons/react/Target';
+import { WarningCircle } from '@phosphor-icons/react/WarningCircle';
 import toast from 'react-hot-toast';
 import useAuthStore from '../store/authStore';
 import { getOverviewApi, getTrendsApi, getTopicMasteryApi, getWeakAreasApi } from '../api/analyticsApi';
@@ -23,21 +27,21 @@ const PERIODS = [
 ];
 
 function Skeleton({ className }) {
-  return <div className={`bg-neutral-800 rounded-xl animate-pulse ${className}`} />;
+  return <div className={`bg-inset rounded-xl animate-pulse ${className}`} />;
 }
 
 function StatCard({ label, value, icon: Icon, iconColor, iconBg, suffix = '' }) {
   return (
-    <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5">
+    <div className="bg-surface border border-line rounded-xl p-5">
       <div className={`w-9 h-9 ${iconBg} rounded-lg flex items-center justify-center mb-3`}>
         <Icon size={18} className={iconColor} />
       </div>
-      <div className="text-2xl font-bold text-white mb-1">
+      <div className="text-2xl font-bold text-ink mb-1">
         {value != null
-          ? <>{value}<span className="text-lg text-neutral-400">{suffix}</span></>
-          : <span className="text-neutral-600">—</span>}
+          ? <>{value}<span className="text-lg text-muted">{suffix}</span></>
+          : <span className="text-muted">—</span>}
       </div>
-      <div className="text-neutral-500 text-sm">{label}</div>
+      <div className="text-muted text-sm">{label}</div>
     </div>
   );
 }
@@ -45,8 +49,8 @@ function StatCard({ label, value, icon: Icon, iconColor, iconBg, suffix = '' }) 
 function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-xs shadow-lg">
-      <p className="text-neutral-400 mb-1">{label}</p>
+    <div className="bg-inset border border-line rounded-lg px-3 py-2 text-xs shadow-lg">
+      <p className="text-muted mb-1">{label}</p>
       {payload.map((p) => (
         <p key={p.dataKey} style={{ color: p.color }} className="font-medium">
           {p.name}: {p.value ?? '—'}
@@ -57,8 +61,8 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 function ScoreBadge({ score }) {
-  if (score == null) return <span className="text-xs text-neutral-600 shrink-0">Not scored</span>;
-  const color = score >= 75 ? 'text-green-400' : score >= 50 ? 'text-yellow-400' : 'text-red-400';
+  if (score == null) return <span className="text-xs text-muted shrink-0">Not scored</span>;
+  const color = score >= 75 ? 'text-earth-700 dark:text-earth-400' : score >= 50 ? 'text-yellow-700 dark:text-yellow-400' : 'text-red-700 dark:text-red-400';
   return <span className={`text-sm font-semibold shrink-0 ${color}`}>{Math.round(score)}%</span>;
 }
 
@@ -147,23 +151,16 @@ export default function Dashboard() {
 
   if (isNewUser) {
     return (
-      <div className="animate-fade-in flex flex-col items-center justify-center min-h-[60vh] text-center">
-        <div className="w-16 h-16 bg-primary-600/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <Brain size={30} className="text-primary-400" />
+      <section className="welcome-panel animate-fade-in">
+        <h1>Your interview workbook</h1>
+        <p>Start with a résumé and a job description. Each session keeps your match report, practice questions, and feedback together.</p>
+        <Link to="/sessions/new" className="workbook-action">Create your first session <ArrowRight size={16} /></Link>
+        <div className="workflow">
+          {[[FileText, 'Résumé match', 'Compare your skills with the role.'], [Microphone, 'Interview practice', 'Rehearse answers to tailored questions.'], [TrendUp, 'Progress', 'Review scores across sessions.']].map(([Icon, title, detail]) => (
+            <div key={title}><Icon size={22} /><h2>{title}</h2><p>{detail}</p></div>
+          ))}
         </div>
-        <h1 className="text-2xl font-bold text-white mb-2">
-          Welcome, {user?.name?.split(' ')[0] ?? 'there'}!
-        </h1>
-        <p className="text-neutral-400 mb-8 max-w-sm text-sm leading-relaxed">
-          Upload your resume, paste a job description, and start your first AI-powered interview prep session.
-        </p>
-        <Link
-          to="/sessions/new"
-          className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-500 text-white font-semibold px-6 py-3 rounded-xl transition-colors"
-        >
-          <Plus size={17} /> Start First Session
-        </Link>
-      </div>
+      </section>
     );
   }
 
@@ -173,12 +170,12 @@ export default function Dashboard() {
       {/* ── Header + period filter ── */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">
-            Welcome back, {user?.name?.split(' ')[0] ?? 'there'} 👋
+          <h1 className="text-2xl font-bold text-ink">
+            Welcome back, {user?.name?.split(' ')[0] ?? 'there'}
           </h1>
-          <p className="text-neutral-400 mt-1 text-sm">Your interview preparation overview</p>
+          <p className="text-muted mt-1 text-sm">Your interview preparation overview</p>
         </div>
-        <div className="flex items-center gap-1 bg-neutral-900 border border-neutral-800 rounded-lg p-1 shrink-0">
+        <div className="flex items-center gap-1 bg-surface border border-line rounded-lg p-1 shrink-0">
           {PERIODS.map(({ label, value }) => (
             <button
               key={value}
@@ -186,7 +183,7 @@ export default function Dashboard() {
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 period === value
                   ? 'bg-primary-600 text-white'
-                  : 'text-neutral-400 hover:text-neutral-200'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               {label}
@@ -206,29 +203,29 @@ export default function Dashboard() {
             label="Total Sessions"
             value={overview?.totalSessions}
             icon={FileText}
-            iconColor="text-primary-400"
+            iconColor="text-primary-700 dark:text-primary-400"
             iconBg="bg-primary-400/10"
           />
           <StatCard
             label="Avg Match Score"
             value={overview?.avgMatchScore != null ? Math.round(overview.avgMatchScore) : null}
             icon={Target}
-            iconColor="text-secondary-400"
+            iconColor="text-secondary-700 dark:text-secondary-400"
             iconBg="bg-secondary-400/10"
             suffix="%"
           />
           <StatCard
             label="Questions Answered"
             value={overview?.totalQuestionsAnswered}
-            icon={Mic}
-            iconColor="text-accent-400"
+            icon={Microphone}
+            iconColor="text-accent-700 dark:text-accent-400"
             iconBg="bg-accent-400/10"
           />
           <StatCard
             label="Day Streak"
             value={overview?.streakDays ?? 0}
-            icon={Flame}
-            iconColor="text-orange-400"
+            icon={CalendarCheck}
+            iconColor="text-orange-700 dark:text-orange-400"
             iconBg="bg-orange-400/10"
             suffix={overview?.streakDays === 1 ? ' day' : ' days'}
           />
@@ -239,47 +236,47 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
         {/* Line chart — scores over time */}
-        <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5">
-          <h2 className="text-sm font-semibold text-white mb-4">Scores Over Time</h2>
+        <div className="bg-surface border border-line rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-ink mb-4">Scores Over Time</h2>
           {chartsLoading ? (
             <Skeleton className="h-52" />
           ) : !hasLineData ? (
             <div className="h-52 flex flex-col items-center justify-center text-center">
-              <TrendingUp size={28} className="text-neutral-700 mb-2" />
-              <p className="text-neutral-500 text-sm">No analyzed sessions in this period</p>
-              <Link to="/sessions/new" className="text-primary-400 text-xs mt-1.5 hover:underline">
+              <TrendUp size={28} className="text-muted mb-2" />
+              <p className="text-muted text-sm">No analyzed sessions in this period</p>
+              <Link to="/sessions/new" className="text-primary-700 dark:text-primary-400 text-xs mt-1.5 hover:underline">
                 Create a session
               </Link>
             </div>
           ) : (
             <ResponsiveContainer width="100%" height={210}>
               <LineChart data={trends.scoresOverTime} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" />
                 <XAxis
                   dataKey="date"
-                  tick={{ fill: '#737373', fontSize: 11 }}
+                  tick={{ fill: 'rgb(var(--muted))', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(v) => v.slice(5)}
                 />
                 <YAxis
                   domain={[0, 100]}
-                  tick={{ fill: '#737373', fontSize: 11 }}
+                  tick={{ fill: 'rgb(var(--muted))', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <Tooltip content={<ChartTooltip />} />
-                <Legend wrapperStyle={{ fontSize: '11px', color: '#a3a3a3' }} iconSize={8} iconType="circle" />
+                <Legend wrapperStyle={{ fontSize: '11px', color: 'rgb(var(--muted))' }} iconSize={8} iconType="circle" />
                 <Line
                   type="monotone" dataKey="matchScore" name="Match"
-                  stroke="#818cf8" strokeWidth={2}
-                  dot={{ r: 3, fill: '#818cf8' }} activeDot={{ r: 5 }}
+                  stroke="var(--chart-earth)" strokeWidth={2}
+                  dot={{ r: 3, fill: 'var(--chart-earth)' }} activeDot={{ r: 5 }}
                   connectNulls
                 />
                 <Line
                   type="monotone" dataKey="atsScore" name="ATS"
-                  stroke="#34d399" strokeWidth={2}
-                  dot={{ r: 3, fill: '#34d399' }} activeDot={{ r: 5 }}
+                  stroke="var(--chart-rust)" strokeWidth={2}
+                  dot={{ r: 3, fill: 'var(--chart-rust)' }} activeDot={{ r: 5 }}
                   connectNulls
                 />
               </LineChart>
@@ -288,34 +285,34 @@ export default function Dashboard() {
         </div>
 
         {/* Radar chart — topic mastery */}
-        <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5">
-          <h2 className="text-sm font-semibold text-white mb-4">Topic Mastery</h2>
+        <div className="bg-surface border border-line rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-ink mb-4">Topic Mastery</h2>
           {chartsLoading ? (
             <Skeleton className="h-52" />
           ) : !hasRadarData ? (
             <div className="h-52 flex flex-col items-center justify-center text-center">
-              <Brain size={28} className="text-neutral-700 mb-2" />
-              <p className="text-neutral-500 text-sm">No answered questions in this period</p>
-              <Link to="/sessions" className="text-primary-400 text-xs mt-1.5 hover:underline">
+              <BookOpenText size={28} className="text-muted mb-2" />
+              <p className="text-muted text-sm">No answered questions in this period</p>
+              <Link to="/sessions" className="text-primary-700 dark:text-primary-400 text-xs mt-1.5 hover:underline">
                 Go to sessions
               </Link>
             </div>
           ) : (
             <ResponsiveContainer width="100%" height={210}>
               <RadarChart data={radarData} margin={{ top: 0, right: 24, bottom: 0, left: 24 }}>
-                <PolarGrid stroke="#262626" />
-                <PolarAngleAxis dataKey="subject" tick={{ fill: '#a3a3a3', fontSize: 12 }} />
-                <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fill: '#525252', fontSize: 10 }} tickCount={4} />
+                <PolarGrid stroke="rgb(var(--line))" />
+                <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgb(var(--muted))', fontSize: 12 }} />
+                <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fill: 'rgb(var(--muted))', fontSize: 10 }} tickCount={4} />
                 <Radar
                   name="Score" dataKey="score"
-                  stroke="#818cf8" fill="#818cf8" fillOpacity={0.25} strokeWidth={2}
+                  stroke="var(--chart-earth)" fill="var(--chart-earth)" fillOpacity={0.25} strokeWidth={2}
                 />
                 <Tooltip
                   content={({ active, payload }) =>
                     active && payload?.length ? (
-                      <div className="bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-xs shadow-lg">
-                        <p className="text-neutral-300 font-medium">{payload[0]?.payload?.subject}</p>
-                        <p className="text-primary-400 font-semibold">{payload[0]?.value}/100</p>
+                      <div className="bg-inset border border-line rounded-lg px-3 py-2 text-xs shadow-lg">
+                        <p className="text-ink font-medium">{payload[0]?.payload?.subject}</p>
+                        <p className="text-primary-700 dark:text-primary-400 font-semibold">{payload[0]?.value}/100</p>
                       </div>
                     ) : null
                   }
@@ -330,12 +327,9 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
         {/* AI coaching insights */}
-        <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5">
+        <div className="bg-surface border border-line rounded-xl p-5">
           <div className="flex items-center gap-2 mb-4">
-            <h2 className="text-sm font-semibold text-white">AI Coaching Insights</h2>
-            <span className="text-xs px-2 py-0.5 bg-accent-500/10 text-accent-400 border border-accent-500/20 rounded-full">
-              Gemini
-            </span>
+            <h2 className="text-sm font-semibold text-ink">Coaching notes</h2>
           </div>
 
           {weakLoading ? (
@@ -345,29 +339,29 @@ export default function Dashboard() {
             </div>
           ) : !weakAreas?.weakAreas?.length ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
-              <AlertCircle size={24} className="text-neutral-700 mb-2" />
-              <p className="text-neutral-500 text-sm max-w-xs">
+              <WarningCircle size={24} className="text-muted mb-2" />
+              <p className="text-muted text-sm max-w-xs">
                 {weakAreas?.summary || 'Answer more questions to unlock personalized coaching.'}
               </p>
             </div>
           ) : (
             <div className="space-y-3">
               {weakAreas.summary && (
-                <p className="text-xs text-neutral-400 bg-neutral-800 rounded-lg px-3 py-2 italic leading-relaxed">
+                <p className="text-xs text-muted bg-inset rounded-lg px-3 py-2 italic leading-relaxed">
                   {weakAreas.summary}
                 </p>
               )}
               {weakAreas.weakAreas.map((wa, i) => (
-                <div key={i} className="border border-neutral-800 rounded-lg p-3">
+                <div key={i} className="border border-line rounded-lg p-3">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-semibold text-white">{wa.area}</span>
+                    <span className="text-xs font-semibold text-ink">{wa.area}</span>
                     <span className={`text-xs font-bold tabular-nums ${
-                      wa.avgScore >= 7 ? 'text-green-400' : wa.avgScore >= 5 ? 'text-yellow-400' : 'text-red-400'
+                      wa.avgScore >= 7 ? 'text-earth-700 dark:text-earth-400' : wa.avgScore >= 5 ? 'text-yellow-700 dark:text-yellow-400' : 'text-red-700 dark:text-red-400'
                     }`}>
                       {wa.avgScore}/10
                     </span>
                   </div>
-                  <p className="text-xs text-neutral-400 leading-relaxed">{wa.recommendation}</p>
+                  <p className="text-xs text-muted leading-relaxed">{wa.recommendation}</p>
                 </div>
               ))}
             </div>
@@ -375,19 +369,19 @@ export default function Dashboard() {
         </div>
 
         {/* Recent sessions */}
-        <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-5">
+        <div className="bg-surface border border-line rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold text-white">Recent Sessions</h2>
-            <Link to="/sessions" className="text-xs text-primary-400 hover:text-primary-300 transition-colors">
+            <h2 className="text-sm font-semibold text-ink">Recent Sessions</h2>
+            <Link to="/sessions" className="text-xs text-primary-700 dark:text-primary-400 hover:text-primary-300 transition-colors">
               View all →
             </Link>
           </div>
 
           {sessions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
-              <FileText size={24} className="text-neutral-700 mb-2" />
-              <p className="text-neutral-500 text-sm">No sessions yet</p>
-              <Link to="/sessions/new" className="text-primary-400 text-xs mt-1.5 hover:underline">
+              <FileText size={24} className="text-muted mb-2" />
+              <p className="text-muted text-sm">No sessions yet</p>
+              <Link to="/sessions/new" className="text-primary-700 dark:text-primary-400 text-xs mt-1.5 hover:underline">
                 Create your first session
               </Link>
             </div>
@@ -397,18 +391,18 @@ export default function Dashboard() {
                 <Link
                   key={s._id}
                   to={`/sessions/${s._id}`}
-                  className="flex items-center gap-3 p-3 rounded-lg border border-neutral-800 hover:border-neutral-700 transition-colors group"
+                  className="flex items-center gap-3 p-3 rounded-lg border border-line hover:border-line transition-colors group"
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium text-white truncate">{s.resumeFileName}</p>
+                    <p className="text-xs font-medium text-ink truncate">{s.resumeFileName}</p>
                     {(s.jobTitle || s.company) && (
-                      <p className="text-xs text-neutral-500 truncate mt-0.5">
+                      <p className="text-xs text-muted truncate mt-0.5">
                         {[s.jobTitle, s.company].filter(Boolean).join(' @ ')}
                       </p>
                     )}
                   </div>
                   <ScoreBadge score={s.matchScore ?? null} />
-                  <ArrowRight size={14} className="text-neutral-600 group-hover:text-neutral-400 transition-colors shrink-0" />
+                  <ArrowRight size={14} className="text-muted group-hover:text-muted transition-colors shrink-0" />
                 </Link>
               ))}
             </div>

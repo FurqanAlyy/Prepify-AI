@@ -25,7 +25,7 @@ const stripMarkdownJson = (text) =>
  * @param {z.ZodType<T>} schema - Zod schema to validate the parsed JSON
  * @returns {Promise<T>}
  */
-const generateJSON = async (prompt, schema) => {
+const generateJSON = async (prompt, schema, generationConfig = {}) => {
   const model = getModel();
   let lastError;
 
@@ -37,6 +37,7 @@ const generateJSON = async (prompt, schema) => {
           responseMimeType: 'application/json',
           temperature: 0.1, // low temp for structured, deterministic output
           maxOutputTokens: 2048,
+          ...generationConfig,
         },
       });
 

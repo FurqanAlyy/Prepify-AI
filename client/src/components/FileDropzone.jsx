@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
-import { UploadCloud, FileText, X, AlertCircle } from 'lucide-react';
-
+import { UploadSimple } from '@phosphor-icons/react/UploadSimple';
+import { FileText } from '@phosphor-icons/react/FileText';
+import { X } from '@phosphor-icons/react/X';
+import { WarningCircle } from '@phosphor-icons/react/WarningCircle';
 const ALLOWED_TYPES = new Set([
   'application/pdf',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -66,16 +68,16 @@ export default function FileDropzone({ file, onFileSelect }) {
     return (
       <div className="flex items-start gap-4 p-4 bg-primary-500/10 border border-primary-500/30 rounded-xl">
         <div className="w-10 h-10 bg-primary-600/20 rounded-lg flex items-center justify-center shrink-0">
-          <FileText size={20} className="text-primary-400" />
+          <FileText size={20} className="text-primary-700 dark:text-primary-400" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-white truncate">{file.name}</p>
-          <p className="text-xs text-neutral-400 mt-0.5">{formatSize(file.size)}</p>
+          <p className="text-sm font-medium text-ink truncate">{file.name}</p>
+          <p className="text-xs text-muted mt-0.5">{formatSize(file.size)}</p>
         </div>
         <button
           type="button"
           onClick={handleRemove}
-          className="text-neutral-500 hover:text-red-400 transition-colors shrink-0 mt-0.5"
+          className="text-muted hover:text-red-400 transition-colors shrink-0 mt-0.5"
           aria-label="Remove file"
         >
           <X size={18} />
@@ -99,26 +101,26 @@ export default function FileDropzone({ file, onFileSelect }) {
         className={`flex flex-col items-center justify-center gap-3 p-10 rounded-xl border-2 border-dashed cursor-pointer transition-colors select-none ${
           isDragging
             ? 'border-primary-500 bg-primary-500/10'
-            : 'border-neutral-700 hover:border-neutral-500 hover:bg-neutral-800/50'
+            : 'border-line hover:border-line hover:bg-inset/50'
         }`}
       >
-        <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${isDragging ? 'bg-primary-500/20' : 'bg-neutral-800'}`}>
-          <UploadCloud size={24} className={isDragging ? 'text-primary-400' : 'text-neutral-400'} />
+        <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${isDragging ? 'bg-primary-500/20' : 'bg-inset'}`}>
+          <UploadSimple size={24} className={isDragging ? 'text-primary-700 dark:text-primary-400' : 'text-muted'} />
         </div>
         <div className="text-center">
-          <p className="text-sm font-medium text-neutral-200">
+          <p className="text-sm font-medium text-ink">
             {isDragging ? 'Drop to upload' : 'Drag & drop your resume'}
           </p>
-          <p className="text-xs text-neutral-500 mt-1">or click to browse</p>
+          <p className="text-xs text-muted mt-1">or click to browse</p>
         </div>
-        <span className="text-xs text-neutral-600 bg-neutral-800 px-3 py-1 rounded-full">
+        <span className="text-xs text-muted bg-inset px-3 py-1 rounded-full">
           PDF or DOCX · max 5 MB
         </span>
       </div>
 
       {validationError && (
-        <div className="flex items-center gap-2 mt-2 text-red-400 text-xs">
-          <AlertCircle size={13} />
+        <div className="flex items-center gap-2 mt-2 text-red-700 dark:text-red-400 text-xs">
+          <WarningCircle size={13} />
           {validationError}
         </div>
       )}

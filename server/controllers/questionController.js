@@ -41,8 +41,7 @@ const generateSessionQuestions = async (req, res, next) => {
       },
     });
 
-    // Clear previous questions so re-generation starts fresh
-    await Question.deleteMany({ session: session._id });
+    const previous = await Question.find({ session: session._id }).select('_id').lean();
 
     const generated = await generateQuestions(
       session.resumeText,
@@ -55,6 +54,8 @@ const generateSessionQuestions = async (req, res, next) => {
     const questions = await Question.insertMany(
       generated.map((q) => ({ ...q, session: session._id }))
     );
+
+    await Question.deleteMany({ _id: { $in: previous.map((question) => question._id) } });
 
     res.status(201).json({
       success: true,

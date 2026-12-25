@@ -1,6 +1,7 @@
 require('dotenv').config();
 
 const express = require('express');
+const mongoose = require('mongoose');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
@@ -65,6 +66,10 @@ app.use('/api', apiLimiter);
 
 // ── Routes ──────────────────────────────────────────────────────────────────
 app.use('/api/health', healthRoute);
+app.use('/api', (req, res, next) => {
+  if (mongoose.connection.readyState === 1) return next();
+  res.status(503).json({ success: false, message: 'Database unavailable. Please try again shortly.' });
+});
 app.use('/api/auth', authRoute);
 app.use('/api/sessions', sessionRoute);
 app.use('/api/sessions/:id/questions', questionRoute);

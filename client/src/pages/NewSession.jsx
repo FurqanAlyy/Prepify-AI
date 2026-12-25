@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Sparkles, ArrowLeft } from 'lucide-react';
+import { CircleNotch } from '@phosphor-icons/react/CircleNotch';
+import { FilePlus } from '@phosphor-icons/react/FilePlus';
+import { ArrowLeft } from '@phosphor-icons/react/ArrowLeft';
 import toast from 'react-hot-toast';
 import FileDropzone from '../components/FileDropzone';
 import { createSessionApi } from '../api/sessionApi';
 
 /* ── Skeleton card for loading state ──────────────────────────── */
 function SkeletonBlock({ className = '' }) {
-  return <div className={`bg-neutral-800 rounded-lg animate-pulse ${className}`} />;
+  return <div className={`bg-inset rounded-lg animate-pulse ${className}`} />;
 }
 
 function ParseSkeleton() {
   return (
-    <div className="space-y-3 p-6 bg-neutral-900 border border-neutral-800 rounded-xl">
+    <div className="space-y-3 p-6 bg-surface border border-line rounded-xl">
       <SkeletonBlock className="h-4 w-1/3" />
       <SkeletonBlock className="h-3 w-full" />
       <SkeletonBlock className="h-3 w-5/6" />
@@ -25,11 +27,11 @@ function ParseSkeleton() {
 function ProgressBar({ value }) {
   return (
     <div className="space-y-1">
-      <div className="flex justify-between text-xs text-neutral-400">
+      <div className="flex justify-between text-xs text-muted">
         <span>{value < 100 ? 'Uploading...' : 'Processing resume...'}</span>
         <span>{value}%</span>
       </div>
-      <div className="h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+      <div className="h-1.5 bg-inset rounded-full overflow-hidden">
         <div
           className="h-full bg-primary-500 rounded-full transition-all duration-300"
           style={{ width: `${value}%` }}
@@ -89,14 +91,14 @@ export default function NewSession() {
       <div className="flex items-center gap-4 mb-8">
         <button
           onClick={() => navigate(-1)}
-          className="text-neutral-400 hover:text-neutral-200 transition-colors"
+          className="text-muted hover:text-ink transition-colors"
           aria-label="Go back"
         >
           <ArrowLeft size={20} />
         </button>
         <div>
-          <h1 className="text-2xl font-bold text-white">New Session</h1>
-          <p className="text-neutral-400 mt-0.5 text-sm">
+          <h1 className="text-2xl font-bold text-ink">New Session</h1>
+          <p className="text-muted mt-0.5 text-sm">
             Upload your resume and paste the job description to get started
           </p>
         </div>
@@ -106,9 +108,9 @@ export default function NewSession() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           {/* ── Left: Resume upload ─────────────────────── */}
           <div className="space-y-4">
-            <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6">
-              <h2 className="text-white font-semibold mb-1">Resume</h2>
-              <p className="text-neutral-500 text-xs mb-4">
+            <div className="bg-surface border border-line rounded-xl p-6">
+              <h2 className="text-ink font-semibold mb-1">Resume</h2>
+              <p className="text-muted text-xs mb-4">
                 Upload a PDF or DOCX file (max 5 MB)
               </p>
 
@@ -128,13 +130,13 @@ export default function NewSession() {
 
           {/* ── Right: JD + optional fields ────────────── */}
           <div className="space-y-4">
-            <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 space-y-4">
-              <h2 className="text-white font-semibold">Job Details</h2>
+            <div className="bg-surface border border-line rounded-xl p-6 space-y-4">
+              <h2 className="text-ink font-semibold">Job Details</h2>
 
               {/* Job Title */}
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-1.5">
-                  Job Title <span className="text-neutral-600">(optional)</span>
+                <label className="block text-sm font-medium text-ink mb-1.5">
+                  Job Title <span className="text-muted">(optional)</span>
                 </label>
                 <input
                   type="text"
@@ -142,14 +144,14 @@ export default function NewSession() {
                   onChange={(e) => setJobTitle(e.target.value)}
                   placeholder="e.g. Senior Frontend Engineer"
                   disabled={isSubmitting}
-                  className="w-full bg-neutral-800 border border-neutral-700 text-white placeholder-neutral-500 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors disabled:opacity-50"
+                  className="w-full bg-inset border border-line text-ink placeholder-muted rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors disabled:opacity-50"
                 />
               </div>
 
               {/* Company */}
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-1.5">
-                  Company <span className="text-neutral-600">(optional)</span>
+                <label className="block text-sm font-medium text-ink mb-1.5">
+                  Company <span className="text-muted">(optional)</span>
                 </label>
                 <input
                   type="text"
@@ -157,14 +159,14 @@ export default function NewSession() {
                   onChange={(e) => setCompany(e.target.value)}
                   placeholder="e.g. Acme Corp"
                   disabled={isSubmitting}
-                  className="w-full bg-neutral-800 border border-neutral-700 text-white placeholder-neutral-500 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors disabled:opacity-50"
+                  className="w-full bg-inset border border-line text-ink placeholder-muted rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors disabled:opacity-50"
                 />
               </div>
 
               {/* Job Description */}
               <div>
-                <label className="block text-sm font-medium text-neutral-300 mb-1.5">
-                  Job Description <span className="text-red-400">*</span>
+                <label className="block text-sm font-medium text-ink mb-1.5">
+                  Job Description <span className="text-red-700 dark:text-red-400">*</span>
                 </label>
                 <textarea
                   value={jobDescription}
@@ -172,15 +174,15 @@ export default function NewSession() {
                   placeholder="Paste the full job description here..."
                   rows={10}
                   disabled={isSubmitting}
-                  className="w-full bg-neutral-800 border border-neutral-700 text-white placeholder-neutral-500 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors resize-none disabled:opacity-50"
+                  className="w-full bg-inset border border-line text-ink placeholder-muted rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors resize-none disabled:opacity-50"
                 />
                 <div className="flex justify-between mt-1">
                   {jobDescription.trim().length > 0 && jobDescription.trim().length < 20 ? (
-                    <p className="text-xs text-red-400">Please enter a more complete job description</p>
+                    <p className="text-xs text-red-700 dark:text-red-400">Please enter a more complete job description</p>
                   ) : (
                     <span />
                   )}
-                  <p className="text-xs text-neutral-600 ml-auto">
+                  <p className="text-xs text-muted ml-auto">
                     {jobDescription.length} chars
                   </p>
                 </div>
@@ -191,9 +193,9 @@ export default function NewSession() {
 
         {/* Submit */}
         <div className="flex items-center justify-end gap-4">
-          {!file && <p className="text-sm text-neutral-500">Upload a resume to continue</p>}
+          {!file && <p className="text-sm text-muted">Upload a resume to continue</p>}
           {file && jobDescription.trim().length < 20 && (
-            <p className="text-sm text-neutral-500">Add a job description to continue</p>
+            <p className="text-sm text-muted">Add a job description to continue</p>
           )}
 
           <button
@@ -202,11 +204,11 @@ export default function NewSession() {
             className="flex items-center gap-2 bg-primary-600 hover:bg-primary-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold px-6 py-2.5 rounded-xl transition-colors"
           >
             {isSubmitting ? (
-              <Loader2 size={16} className="animate-spin" />
+              <CircleNotch size={16} className="animate-spin" />
             ) : (
-              <Sparkles size={16} />
+              <FilePlus size={16} />
             )}
-            {isSubmitting ? 'Analyzing...' : 'Analyze Resume'}
+            {isSubmitting ? 'Creating session…' : 'Create session'}
           </button>
         </div>
       </form>

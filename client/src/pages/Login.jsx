@@ -2,7 +2,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Mail, Lock, LogIn, Loader2 } from 'lucide-react';
+import { ArrowRight } from '@phosphor-icons/react/ArrowRight';
+import { CircleNotch } from '@phosphor-icons/react/CircleNotch';
 import toast from 'react-hot-toast';
 import useAuthStore from '../store/authStore';
 
@@ -14,7 +15,7 @@ const schema = z.object({
 const inputCls = (hasError) =>
   `w-full bg-gray-50 dark:bg-neutral-800 border ${
     hasError ? 'border-red-500' : 'border-gray-300 dark:border-neutral-700'
-  } text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-neutral-500 rounded-lg pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors`;
+  } text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-neutral-500 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors`;
 
 export default function Login() {
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ export default function Login() {
 
   return (
     <>
-      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1">Welcome back</h2>
+      <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-1">Welcome back</h1>
       <p className="text-gray-500 dark:text-neutral-400 text-sm mb-6">Sign in to your account</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -44,7 +45,7 @@ export default function Login() {
             Email
           </label>
           <div className="relative">
-            <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-neutral-500 pointer-events-none" />
+
             <input
               id="email"
               {...register('email')}
@@ -62,7 +63,7 @@ export default function Login() {
             Password
           </label>
           <div className="relative">
-            <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-neutral-500 pointer-events-none" />
+
             <input
               id="password"
               {...register('password')}
@@ -80,8 +81,8 @@ export default function Login() {
           disabled={isSubmitting}
           className="w-full flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-2.5 rounded-lg transition-colors mt-2"
         >
-          {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <LogIn size={16} />}
           {isSubmitting ? 'Signing in…' : 'Sign In'}
+          {isSubmitting ? <CircleNotch size={16} className="animate-spin" /> : <ArrowRight size={16} />}
         </button>
       </form>
 

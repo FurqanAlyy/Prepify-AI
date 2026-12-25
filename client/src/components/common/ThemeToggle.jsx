@@ -1,5 +1,6 @@
-import { Moon, Sun } from 'lucide-react';
-import { useTheme } from '../../context/ThemeContext';
+import { Moon } from '@phosphor-icons/react/Moon';
+import { Sun } from '@phosphor-icons/react/Sun';
+import { useTheme } from '../../context/theme';
 
 export default function ThemeToggle() {
   const { theme, toggle } = useTheme();

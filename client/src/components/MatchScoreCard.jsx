@@ -8,9 +8,9 @@ const CENTER = SIZE / 2;
 
 /** Score → Tailwind-compatible hex color */
 const scoreColor = (score) => {
-  if (score >= 75) return '#22c55e'; // green-500
-  if (score >= 50) return '#eab308'; // yellow-500
-  return '#ef4444';                  // red-500
+  if (score >= 75) return 'var(--chart-earth)'; // earth-500
+  if (score >= 50) return 'var(--chart-amber)'; // yellow-500
+  return 'var(--chart-rust)';                  // red-500
 };
 
 const scoreLabel = (score) => {
@@ -57,8 +57,8 @@ export default function MatchScoreCard({ score }) {
   const offset = CIRCUMFERENCE - (displayed / 100) * CIRCUMFERENCE;
 
   return (
-    <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6">
-      <h3 className="text-white font-semibold mb-5">Match Score</h3>
+    <div className="bg-surface border border-line rounded-xl p-6">
+      <h3 className="text-ink font-semibold mb-5">Match Score</h3>
 
       <div className="flex items-center gap-8 flex-wrap">
         {/* SVG ring */}
@@ -68,7 +68,7 @@ export default function MatchScoreCard({ score }) {
             <circle
               cx={CENTER} cy={CENTER} r={RADIUS}
               fill="none"
-              stroke="#1e293b"
+              stroke="rgb(var(--line))"
               strokeWidth={STROKE}
             />
             {/* Progress arc */}
@@ -86,8 +86,8 @@ export default function MatchScoreCard({ score }) {
           </svg>
           {/* Center label */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="text-4xl font-bold text-white leading-none">{displayed}</span>
-            <span className="text-xs text-neutral-500 mt-1">/ 100</span>
+            <span className="text-4xl font-bold text-ink leading-none">{displayed}</span>
+            <span className="text-xs text-muted mt-1">/ 100</span>
           </div>
         </div>
 
@@ -96,11 +96,11 @@ export default function MatchScoreCard({ score }) {
           <p className="text-xl font-bold mb-1" style={{ color }}>
             {scoreLabel(score)}
           </p>
-          <p className="text-neutral-400 text-sm leading-relaxed">
+          <p className="text-muted text-sm leading-relaxed">
             {scoreSubtext(score)}
           </p>
           {/* Color bar legend */}
-          <div className="flex items-center gap-4 mt-4 text-xs text-neutral-500">
+          <div className="flex items-center gap-4 mt-4 text-xs text-muted">
             <span className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-red-500 inline-block" /> &lt;50 Weak
             </span>
@@ -108,7 +108,7 @@ export default function MatchScoreCard({ score }) {
               <span className="w-2 h-2 rounded-full bg-yellow-500 inline-block" /> 50–74 Moderate
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-green-500 inline-block" /> 75+ Strong
+              <span className="w-2 h-2 rounded-full bg-earth-500 inline-block" /> 75+ Strong
             </span>
           </div>
         </div>

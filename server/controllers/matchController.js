@@ -6,7 +6,7 @@ const { analyzeMatch } = require('../services/matchingService');
  *
  * Runs Gemini-powered resume-JD matching and persists results on the session.
  * Caching: if matchScore is already set, returns cached result unless ?force=true.
- * On any Gemini error, resets session status back to 'draft' so the user can retry.
+ * Only persist a new score after analysis succeeds.
  */
 const analyzeSession = async (req, res, next) => {
   const { id } = req.params;
@@ -33,9 +33,6 @@ const analyzeSession = async (req, res, next) => {
       });
     }
 
-    // Mark in-progress so the frontend can show a loading state
-    await Session.findByIdAndUpdate(id, { status: 'in-progress' });
-
     const { matchScore, matchedSkills, missingSkills, recommendations } =
       await analyzeMatch(session.resumeText, session.jobDescription);
 
@@ -47,8 +44,6 @@ const analyzeSession = async (req, res, next) => {
 
     res.status(200).json({ success: true, cached: false, session: updated });
   } catch (err) {
-    // Reset to draft so the user can retry without being stuck in 'in-progress'
-    await Session.findByIdAndUpdate(id, { status: 'draft' }).catch(() => {});
     next(err);
   }
 };

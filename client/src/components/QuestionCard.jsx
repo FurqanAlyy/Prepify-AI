@@ -1,15 +1,14 @@
-import { CheckCircle2 } from 'lucide-react';
-
+import { CheckCircle } from '@phosphor-icons/react/CheckCircle';
 const CATEGORY_STYLES = {
-  behavioral:  { cls: 'bg-blue-500/10 text-blue-400 border-blue-500/20',   label: 'Behavioral' },
-  technical:   { cls: 'bg-purple-500/10 text-purple-400 border-purple-500/20', label: 'Technical' },
-  situational: { cls: 'bg-orange-500/10 text-orange-400 border-orange-500/20', label: 'Situational' },
+  behavioral:  { cls: 'bg-earth-500/10 text-earth-700 dark:text-earth-400 border-earth-500/20',   label: 'Behavioral' },
+  technical:   { cls: 'bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20', label: 'Technical' },
+  situational: { cls: 'bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20', label: 'Situational' },
 };
 
 const DIFFICULTY_STYLES = {
-  easy:   { cls: 'bg-green-500/10 text-green-400 border-green-500/20',   label: 'Easy' },
-  medium: { cls: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20', label: 'Medium' },
-  hard:   { cls: 'bg-red-500/10 text-red-400 border-red-500/20',          label: 'Hard' },
+  easy:   { cls: 'bg-earth-500/10 text-earth-700 dark:text-earth-400 border-earth-500/20',   label: 'Easy' },
+  medium: { cls: 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20', label: 'Medium' },
+  hard:   { cls: 'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20',          label: 'Hard' },
 };
 
 /**
@@ -23,7 +22,7 @@ export default function QuestionCard({ question, index, total }) {
   const answered = !!question.userAnswer;
 
   return (
-    <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6">
+    <div className="bg-surface border border-line rounded-xl p-6">
       {/* Header row */}
       <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
         <div className="flex items-center gap-2">
@@ -37,25 +36,25 @@ export default function QuestionCard({ question, index, total }) {
 
         <div className="flex items-center gap-3">
           {answered && (
-            <span className="flex items-center gap-1 text-xs text-green-400">
-              <CheckCircle2 size={13} /> Answered
+            <span className="flex items-center gap-1 text-xs text-earth-700 dark:text-earth-400">
+              <CheckCircle size={13} /> Answered
             </span>
           )}
-          <span className="text-xs text-neutral-500">
+          <span className="text-xs text-muted">
             Q{index + 1} of {total}
           </span>
         </div>
       </div>
 
       {/* Question text */}
-      <p className="text-white text-base leading-relaxed font-medium">
+      <p className="text-ink text-base leading-relaxed font-medium">
         {question.questionText}
       </p>
 
       {/* Expected topics (subtle hint) */}
       {question.expectedTopics?.length > 0 && (
-        <div className="mt-4 pt-4 border-t border-neutral-800">
-          <p className="text-xs text-neutral-600">
+        <div className="mt-4 pt-4 border-t border-line">
+          <p className="text-xs text-muted">
             Topics: {question.expectedTopics.join(' · ')}
           </p>
         </div>

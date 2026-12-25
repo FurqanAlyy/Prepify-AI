@@ -1,33 +1,23 @@
 import { Outlet } from 'react-router-dom';
-import { Brain } from 'lucide-react';
+import { Notebook } from '@phosphor-icons/react/Notebook';
+import { PencilSimpleLine } from '@phosphor-icons/react/PencilSimpleLine';
 import ThemeToggle from '../common/ThemeToggle';
 
 export default function AuthLayout() {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-neutral-950 flex items-center justify-center p-4 relative">
-      {/* Theme toggle — top right */}
-      <div className="absolute top-4 right-4">
+    <main className="auth-shell">
+      <header className="brand-bar">
+        <span className="brand"><Notebook weight="fill" size={29} />Prepify</span>
         <ThemeToggle />
+      </header>
+      <div className="auth-spread">
+        <section className="auth-form"><Outlet /></section>
+        <aside className="practice-note" aria-label="Sample interview question">
+          <div className="note-label"><PencilSimpleLine size={21} /> Practice question</div>
+          <blockquote>Tell me about a decision you made with incomplete information.</blockquote>
+          <p>What did you know at the time? What did you learn afterward?</p>
+        </aside>
       </div>
-
-      <div className="w-full max-w-md animate-slide-up">
-        {/* Brand */}
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center">
-            <Brain size={22} className="text-white" />
-          </div>
-          <span className="text-2xl font-bold text-gray-900 dark:text-white">Prepify AI</span>
-        </div>
-
-        {/* Card */}
-        <div className="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-8 shadow-sm dark:shadow-2xl">
-          <Outlet />
-        </div>
-
-        <p className="text-center text-gray-400 dark:text-neutral-600 text-sm mt-6">
-          AI-powered interview preparation platform
-        </p>
-      </div>
-    </div>
+    </main>
   );
 }

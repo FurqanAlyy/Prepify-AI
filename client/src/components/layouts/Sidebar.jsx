@@ -1,17 +1,28 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import {
-  Brain, LayoutDashboard, Plus, Clock, Zap, BarChart2,
-  UserCircle, LogOut, ChevronLeft, ChevronRight, X,
-} from 'lucide-react';
+import { Notebook } from '@phosphor-icons/react/Notebook';
+import { Folders } from '@phosphor-icons/react/Folders';
+import { Chats } from '@phosphor-icons/react/Chats';
+import { SquaresFour } from '@phosphor-icons/react/SquaresFour';
+import { Plus } from '@phosphor-icons/react/Plus';
+import { ClockCounterClockwise } from '@phosphor-icons/react/ClockCounterClockwise';
+import { FileMagnifyingGlass } from '@phosphor-icons/react/FileMagnifyingGlass';
+import { ChartBar } from '@phosphor-icons/react/ChartBar';
+import { IdentificationCard } from '@phosphor-icons/react/IdentificationCard';
+import { SignOut } from '@phosphor-icons/react/SignOut';
+import { CaretLeft } from '@phosphor-icons/react/CaretLeft';
+import { CaretRight } from '@phosphor-icons/react/CaretRight';
+import { X } from '@phosphor-icons/react/X';
 import useAuthStore from '../../store/authStore';
 
 const navLinks = [
-  { to: '/dashboard',    label: 'Dashboard',    icon: LayoutDashboard },
+  { to: '/dashboard',    label: 'Dashboard',    icon: SquaresFour },
   { to: '/sessions/new', label: 'New Session',  icon: Plus },
-  { to: '/history',      label: 'History',      icon: Clock },
-  { to: '/ats',          label: 'ATS Optimizer', icon: Zap },
-  { to: '/analytics',    label: 'Analytics',    icon: BarChart2 },
-  { to: '/profile',      label: 'Profile',      icon: UserCircle },
+  { to: '/sessions', label: 'Sessions', icon: Folders },
+  { to: '/interview', label: 'Interview practice', icon: Chats },
+  { to: '/history',      label: 'History',      icon: ClockCounterClockwise },
+  { to: '/ats',          label: 'ATS Optimizer', icon: FileMagnifyingGlass },
+  { to: '/analytics',    label: 'Analytics',    icon: ChartBar },
+  { to: '/profile',      label: 'Profile',      icon: IdentificationCard },
 ];
 
 export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
@@ -26,7 +37,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
   };
 
   const isActive = (to) => {
-    if (to === '/dashboard') return pathname === '/dashboard';
+    if (to === '/sessions' && pathname === '/sessions/new') return false;
     return pathname.startsWith(to);
   };
 
@@ -37,7 +48,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
       className={[
         // Base — fixed overlay that slides from left
         'fixed inset-y-0 left-0 z-30 flex flex-col',
-        'bg-white dark:bg-neutral-900',
+        'bg-surface',
         'border-r border-gray-200 dark:border-neutral-800',
         'transition-all duration-300',
         // Mobile width / desktop width
@@ -49,17 +60,17 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
     >
       {/* ── Logo ── */}
       <div className="h-16 flex items-center gap-3 px-4 border-b border-gray-200 dark:border-neutral-800 shrink-0">
-        <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center shrink-0">
-          <Brain size={18} className="text-white" />
-        </div>
+        <Link to="/" aria-label="Workbook home" onClick={() => setMobileOpen(false)} className="w-8 h-8 flex items-center justify-center shrink-0">
+          <Notebook weight="fill" size={25} style={{ color: 'var(--chart-rust)' }} />
+        </Link>
         {!collapsed && (
           <span className="text-lg font-semibold text-gray-900 dark:text-white truncate lg:block hidden">
-            Prepify AI
+            Prepify
           </span>
         )}
         {/* Always show on mobile */}
         <span className="text-lg font-semibold text-gray-900 dark:text-white truncate lg:hidden">
-          Prepify AI
+          Prepify
         </span>
         {/* Mobile close button */}
         <button
@@ -91,7 +102,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
                   : 'text-gray-600 dark:text-neutral-400 hover:bg-gray-100 dark:hover:bg-neutral-800 hover:text-gray-900 dark:hover:text-neutral-100',
               ].join(' ')}
             >
-              <Icon size={18} className="shrink-0" />
+              <Icon weight={active ? 'fill' : 'regular'} size={19} className="shrink-0" />
               <span className={collapsed ? 'lg:hidden' : ''}>{label}</span>
             </Link>
           );
@@ -110,7 +121,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
             collapsed ? 'lg:justify-center' : '',
           ].join(' ')}
         >
-          <LogOut size={18} className="shrink-0" />
+          <SignOut size={18} className="shrink-0" />
           <span className={collapsed ? 'lg:hidden' : ''}>Logout</span>
         </button>
 
@@ -134,7 +145,7 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         className="hidden lg:flex absolute -right-3 top-[4.5rem] w-6 h-6 bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded-full items-center justify-center text-gray-400 dark:text-neutral-500 hover:text-gray-600 dark:hover:text-neutral-300 shadow-sm transition-colors"
       >
-        {collapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
+        {collapsed ? <CaretRight size={12} /> : <CaretLeft size={12} />}
       </button>
     </aside>
   );

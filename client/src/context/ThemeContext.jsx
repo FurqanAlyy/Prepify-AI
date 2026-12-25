@@ -1,34 +1,31 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-
-const ThemeContext = createContext({ theme: 'dark', toggle: () => {} });
+import { useEffect, useState } from 'react';
+import { ThemeContext } from './theme';
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('theme');
-    return saved === 'light' ? 'light' : 'dark';
-  });
+  const [theme, setTheme] = useState(() => document.documentElement.classList.contains('dark') ? 'dark' : 'light');
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    localStorage.setItem('theme', theme);
-  }, [theme]);
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const sync = () => {
+      const saved = localStorage.getItem('theme');
+      const next = saved === 'dark' || saved === 'light' ? saved : media.matches ? 'dark' : 'light';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      setTheme(next);
+    };
+    media.addEventListener('change', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      media.removeEventListener('change', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
 
-  const toggle = () => {
-    document.documentElement.classList.add('theme-transitioning');
-    setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
-    setTimeout(() => document.documentElement.classList.remove('theme-transitioning'), 300);
-  };
+  function toggle() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next);
+    document.documentElement.classList.toggle('dark', next === 'dark');
+    setTheme(next);
+  }
 
-  return (
-    <ThemeContext.Provider value={{ theme, toggle }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ theme, toggle }}>{children}</ThemeContext.Provider>;
 }
-
-export const useTheme = () => useContext(ThemeContext);

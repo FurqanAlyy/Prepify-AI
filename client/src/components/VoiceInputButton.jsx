@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mic, MicOff, AlertCircle } from 'lucide-react';
-
+import { Microphone } from '@phosphor-icons/react/Microphone';
+import { MicrophoneSlash } from '@phosphor-icons/react/MicrophoneSlash';
+import { WarningCircle } from '@phosphor-icons/react/WarningCircle';
 /**
  * Voice-to-text button using the Web Speech API.
  * Appends recognized transcript to the current answer text.
@@ -9,15 +10,12 @@ import { Mic, MicOff, AlertCircle } from 'lucide-react';
  * @param {{ onTranscript: (text: string) => void, disabled: boolean }} props
  */
 export default function VoiceInputButton({ onTranscript, disabled }) {
-  const [isSupported, setIsSupported] = useState(false);
+  const isSupported = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
   const [isListening, setIsListening] = useState(false);
   const [interimText, setInterimText] = useState('');
   const recognitionRef = useRef(null);
 
   useEffect(() => {
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
-    setIsSupported(!!SpeechRecognition);
 
     return () => {
       recognitionRef.current?.stop();
@@ -86,8 +84,8 @@ export default function VoiceInputButton({ onTranscript, disabled }) {
 
   if (!isSupported) {
     return (
-      <div className="flex items-center gap-1.5 text-xs text-neutral-600">
-        <AlertCircle size={12} />
+      <div className="flex items-center gap-1.5 text-xs text-muted">
+        <WarningCircle size={12} />
         Voice input requires Chrome or Edge
       </div>
     );
@@ -101,18 +99,18 @@ export default function VoiceInputButton({ onTranscript, disabled }) {
         disabled={disabled}
         className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
           isListening
-            ? 'bg-red-500/10 border-red-500/40 text-red-400 hover:bg-red-500/20'
-            : 'bg-neutral-800 border-neutral-700 text-neutral-300 hover:border-neutral-600 disabled:opacity-40 disabled:cursor-not-allowed'
+            ? 'bg-red-500/10 border-red-500/40 text-red-700 dark:text-red-400 hover:bg-red-500/20'
+            : 'bg-inset border-line text-ink hover:border-line disabled:opacity-40 disabled:cursor-not-allowed'
         }`}
       >
         {isListening ? (
           <>
-            <MicOff size={13} className="animate-pulse" />
+            <MicrophoneSlash size={13} className="animate-pulse" />
             Stop Recording
           </>
         ) : (
           <>
-            <Mic size={13} />
+            <Microphone size={13} />
             Voice Input
           </>
         )}
@@ -120,7 +118,7 @@ export default function VoiceInputButton({ onTranscript, disabled }) {
 
       {/* Live interim transcript indicator */}
       {interimText && (
-        <span className="text-xs text-neutral-500 italic truncate max-w-xs">
+        <span className="text-xs text-muted italic truncate max-w-xs">
           "{interimText}…"
         </span>
       )}

@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const { env } = require('./env');
 
-const MAX_RETRIES = 5;
+const MAX_RETRY_DELAY_MS = 60000;
 const RETRY_INTERVAL_MS = 5000;
 
 let retryCount = 0;
@@ -24,14 +24,9 @@ const connectDB = async () => {
     console.log(`✅ MongoDB connected: ${conn.connection.host}`);
   } catch (err) {
     retryCount += 1;
-    console.error(`❌ MongoDB connection failed (attempt ${retryCount}/${MAX_RETRIES}): ${err.message}`);
+    console.error(`❌ MongoDB connection failed (attempt ${retryCount}): ${err.message}`);
 
-    if (retryCount >= MAX_RETRIES) {
-      console.error('❌ Max retries reached. Exiting process.');
-      process.exit(1);
-    }
-
-    const delay = RETRY_INTERVAL_MS * retryCount;
+    const delay = Math.min(RETRY_INTERVAL_MS * 2 ** (retryCount - 1), MAX_RETRY_DELAY_MS);
     console.log(`🔄 Retrying in ${delay / 1000}s...`);
     setTimeout(connectDB, delay);
   }

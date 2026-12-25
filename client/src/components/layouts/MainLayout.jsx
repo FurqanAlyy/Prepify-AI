@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { Menu } from 'lucide-react';
+import { List } from '@phosphor-icons/react/List';
 import Sidebar from './Sidebar';
 import ThemeToggle from '../common/ThemeToggle';
 import useAuthStore from '../../store/authStore';
@@ -35,12 +35,12 @@ export default function MainLayout() {
     localStorage.setItem('sidebar-collapsed', String(collapsed));
   }, [collapsed]);
 
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
+
 
   const avatarInitial = user?.name?.charAt(0).toUpperCase() ?? 'U';
 
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-neutral-950 overflow-hidden">
+    <div className="flex h-dvh bg-canvas overflow-hidden">
       {/* Sidebar */}
       <Sidebar
         collapsed={collapsed}
@@ -67,19 +67,19 @@ export default function MainLayout() {
         ].join(' ')}
       >
         {/* Topbar */}
-        <header className="h-16 bg-white dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800 flex items-center justify-between px-4 lg:px-6 shrink-0">
+        <header className="h-16 bg-surface border-b border-gray-200 dark:border-neutral-800 flex items-center justify-between px-4 lg:px-6 shrink-0">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
               className="lg:hidden p-2 rounded-lg text-gray-500 dark:text-neutral-400 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
               aria-label="Open navigation menu"
             >
-              <Menu size={20} />
+              <List size={20} />
             </button>
             {getTitle(pathname) && (
-              <h1 className="text-sm font-semibold text-gray-500 dark:text-neutral-400">
+              <span className="text-sm font-semibold text-gray-500 dark:text-neutral-400">
                 {getTitle(pathname)}
-              </h1>
+              </span>
             )}
           </div>
 
@@ -95,8 +95,8 @@ export default function MainLayout() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6" id="main-content" tabIndex={-1}>
-          <Outlet />
+        <main className="flex-1 overflow-y-auto p-5 sm:p-8 lg:p-10" id="main-content" tabIndex={-1}>
+          <div className="mx-auto max-w-6xl"><Outlet /></div>
         </main>
       </div>
     </div>

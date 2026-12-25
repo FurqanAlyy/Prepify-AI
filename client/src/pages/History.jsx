@@ -1,15 +1,22 @@
 import { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, FileText, Clock, ChevronRight, Trash2, Loader2, Search, SlidersHorizontal } from 'lucide-react';
+import { Plus } from '@phosphor-icons/react/Plus';
+import { FileText } from '@phosphor-icons/react/FileText';
+import { Clock } from '@phosphor-icons/react/Clock';
+import { CaretRight } from '@phosphor-icons/react/CaretRight';
+import { TrashSimple } from '@phosphor-icons/react/TrashSimple';
+import { CircleNotch } from '@phosphor-icons/react/CircleNotch';
+import { MagnifyingGlass } from '@phosphor-icons/react/MagnifyingGlass';
+import { SlidersHorizontal } from '@phosphor-icons/react/SlidersHorizontal';
 import toast from 'react-hot-toast';
-import { getSessionsApi, deleteSessionApi } from '../api/sessionApi';
+import { getAllSessions, deleteSessionApi } from '../api/sessionApi';
 
 const STATUS_OPTIONS = ['all', 'draft', 'in-progress', 'completed'];
 
 const STATUS_STYLES = {
   draft:         'bg-gray-100 dark:bg-neutral-700 text-gray-600 dark:text-neutral-300',
   'in-progress': 'bg-yellow-50 dark:bg-yellow-500/20 text-yellow-600 dark:text-yellow-400',
-  completed:     'bg-green-50 dark:bg-green-500/20 text-green-600 dark:text-green-400',
+  completed:     'bg-earth-50 dark:bg-earth-500/20 text-earth-600 dark:text-earth-400',
 };
 
 function SessionRow({ session, onDelete }) {
@@ -32,7 +39,7 @@ function SessionRow({ session, onDelete }) {
   return (
     <Link
       to={`/sessions/${session._id}`}
-      className="flex items-center gap-4 p-4 sm:p-5 bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-xl hover:border-gray-300 dark:hover:border-neutral-700 transition-colors group"
+      className="flex items-center gap-4 p-4 sm:p-5 bg-surface border border-gray-200 dark:border-neutral-800 rounded-xl hover:border-gray-300 dark:hover:border-neutral-700 transition-colors group"
     >
       <div className="w-10 h-10 bg-primary-500/10 rounded-lg flex items-center justify-center shrink-0">
         <FileText size={18} className="text-primary-400" />
@@ -63,7 +70,7 @@ function SessionRow({ session, onDelete }) {
             </span>
           )}
           {session.atsScore != null && (
-            <span className="text-green-500 dark:text-green-400 font-medium shrink-0">
+            <span className="text-earth-500 dark:text-earth-400 font-medium shrink-0">
               ATS {session.atsScore}
             </span>
           )}
@@ -74,12 +81,12 @@ function SessionRow({ session, onDelete }) {
         <button
           onClick={handleDelete}
           disabled={deleting}
-          className="p-1.5 text-gray-400 dark:text-neutral-600 hover:text-red-500 dark:hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all rounded-md hover:bg-red-50 dark:hover:bg-red-500/10"
+          className="p-1.5 text-gray-400 dark:text-neutral-600 hover:text-red-500 dark:hover:text-red-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-all rounded-md hover:bg-red-50 dark:hover:bg-red-500/10"
           aria-label="Delete session"
         >
-          {deleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+          {deleting ? <CircleNotch size={14} className="animate-spin" /> : <TrashSimple size={14} />}
         </button>
-        <ChevronRight size={16} className="text-gray-400 dark:text-neutral-600 group-hover:text-gray-600 dark:group-hover:text-neutral-400 transition-colors" />
+        <CaretRight size={16} className="text-gray-400 dark:text-neutral-600 group-hover:text-gray-600 dark:group-hover:text-neutral-400 transition-colors" />
       </div>
     </Link>
   );
@@ -97,9 +104,8 @@ export default function History() {
     const fetch = async () => {
       setIsLoading(true);
       try {
-        // Load up to 200 sessions for client-side search
-        const res = await getSessionsApi({ limit: 200 });
-        setAllSessions(res.data.sessions);
+        const sessions = await getAllSessions();
+        setAllSessions(sessions);
       } catch (err) {
         toast.error(err.message || 'Failed to load sessions');
       } finally {
@@ -119,9 +125,6 @@ export default function History() {
       return matchesSearch && matchesStatus;
     });
   }, [allSessions, search, statusFilter]);
-
-  // Reset to page 1 when filters change
-  useEffect(() => { setPage(1); }, [search, statusFilter]);
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -146,17 +149,17 @@ export default function History() {
         </Link>
       </div>
 
-      {/* Search + filter */}
+      {/* MagnifyingGlass + filter */}
       <div className="flex flex-col sm:flex-row gap-3 mb-5">
-        {/* Search */}
+        {/* MagnifyingGlass */}
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-neutral-500 pointer-events-none" />
+          <MagnifyingGlass size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-neutral-500 pointer-events-none" />
           <input
             type="search"
             placeholder="Search by filename, job title, or company…"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-neutral-500 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            className="w-full bg-surface border border-gray-200 dark:border-neutral-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-neutral-500 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
           />
         </div>
 
@@ -165,9 +168,9 @@ export default function History() {
           <SlidersHorizontal size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-neutral-500 pointer-events-none" />
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
             aria-label="Filter by status"
-            className="appearance-none bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 text-gray-700 dark:text-neutral-300 rounded-xl pl-9 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
+            className="appearance-none bg-surface border border-gray-200 dark:border-neutral-800 text-gray-700 dark:text-neutral-300 rounded-xl pl-9 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
           >
             {STATUS_OPTIONS.map((s) => (
               <option key={s} value={s}>

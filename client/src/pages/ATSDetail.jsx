@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import {
-  ArrowLeft, Zap, RefreshCw, Loader2, AlertCircle,
-  CheckCircle2, XCircle, AlertTriangle, ChevronDown, ChevronUp,
-} from 'lucide-react';
+import { ArrowLeft } from '@phosphor-icons/react/ArrowLeft';
+import { FileMagnifyingGlass } from '@phosphor-icons/react/FileMagnifyingGlass';
+import { ArrowsClockwise } from '@phosphor-icons/react/ArrowsClockwise';
+import { CircleNotch } from '@phosphor-icons/react/CircleNotch';
+import { WarningCircle } from '@phosphor-icons/react/WarningCircle';
+import { CheckCircle } from '@phosphor-icons/react/CheckCircle';
+import { XCircle } from '@phosphor-icons/react/XCircle';
+import { Warning } from '@phosphor-icons/react/Warning';
+import { CaretDown } from '@phosphor-icons/react/CaretDown';
+import { CaretUp } from '@phosphor-icons/react/CaretUp';
 import toast from 'react-hot-toast';
 import { getSessionByIdApi } from '../api/sessionApi';
 import { atsAnalyzeSessionApi } from '../api/atsApi';
@@ -11,7 +17,7 @@ import { atsAnalyzeSessionApi } from '../api/atsApi';
 // ── Skeleton helpers ──────────────────────────────────────────────────────────
 
 function Skeleton({ className }) {
-  return <div className={`bg-neutral-800 rounded-xl animate-pulse ${className}`} />;
+  return <div className={`bg-inset rounded-xl animate-pulse ${className}`} />;
 }
 
 function PageSkeleton() {
@@ -33,8 +39,8 @@ function AnalyzingSkeleton() {
   return (
     <div className="space-y-4 animate-fade-in">
       <div className="flex items-center gap-3 py-2">
-        <Loader2 size={18} className="animate-spin text-accent-400" />
-        <span className="text-neutral-300 text-sm font-medium">
+        <CircleNotch size={18} className="animate-spin text-accent-700 dark:text-accent-400" />
+        <span className="text-ink text-sm font-medium">
           Running ATS analysis with Gemini 2.5 Flash…
         </span>
       </div>
@@ -72,12 +78,12 @@ function ScoreRing({ score }) {
 
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
-  const progress = circumference - (displayed / 100) * circumference;
+
 
   const color =
-    score >= 75 ? '#4ade80' :
-    score >= 50 ? '#facc15' :
-                  '#f87171';
+    score >= 75 ? 'var(--chart-earth)' :
+    score >= 50 ? 'var(--chart-amber)' :
+                  'var(--chart-rust)';
 
   const label =
     score >= 75 ? 'ATS Ready' :
@@ -87,7 +93,7 @@ function ScoreRing({ score }) {
   return (
     <div className="flex flex-col items-center gap-3">
       <svg width="144" height="144" viewBox="0 0 144 144">
-        <circle cx="72" cy="72" r={radius} fill="none" stroke="#262626" strokeWidth="10" />
+        <circle cx="72" cy="72" r={radius} fill="none" stroke="rgb(var(--line))" strokeWidth="10" />
         <circle
           cx="72" cy="72" r={radius}
           fill="none"
@@ -99,10 +105,10 @@ function ScoreRing({ score }) {
           transform="rotate(-90 72 72)"
           style={{ transition: 'none' }}
         />
-        <text x="72" y="67" textAnchor="middle" fill="white" fontSize="28" fontWeight="700" fontFamily="Inter, sans-serif">
+        <text x="72" y="67" textAnchor="middle" fill="rgb(var(--ink))" fontSize="28" fontWeight="700" fontFamily="Inter, sans-serif">
           {displayed}
         </text>
-        <text x="72" y="86" textAnchor="middle" fill="#737373" fontSize="11" fontFamily="Inter, sans-serif">
+        <text x="72" y="86" textAnchor="middle" fill="rgb(var(--muted))" fontSize="11" fontFamily="Inter, sans-serif">
           / 100
         </text>
       </svg>
@@ -116,17 +122,17 @@ function ScoreRing({ score }) {
 function BreakdownRow({ label, score, max }) {
   const pct = Math.round((score / max) * 100);
   const color =
-    pct >= 75 ? 'bg-green-500' :
+    pct >= 75 ? 'bg-earth-500' :
     pct >= 50 ? 'bg-yellow-500' :
                 'bg-red-500';
 
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-sm">
-        <span className="text-neutral-300">{label}</span>
-        <span className="text-neutral-400 font-medium tabular-nums">{score}/{max}</span>
+        <span className="text-ink">{label}</span>
+        <span className="text-muted font-medium tabular-nums">{score}/{max}</span>
       </div>
-      <div className="h-2 bg-neutral-800 rounded-full overflow-hidden">
+      <div className="h-2 bg-inset rounded-full overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-700 ${color}`}
           style={{ width: `${pct}%` }}
@@ -139,9 +145,9 @@ function BreakdownRow({ label, score, max }) {
 // ── Issue badge ───────────────────────────────────────────────────────────────
 
 const SEVERITY_CONFIG = {
-  high:   { icon: XCircle,       cls: 'text-red-400',    bg: 'bg-red-500/10 border-red-500/20',    label: 'High' },
-  medium: { icon: AlertTriangle, cls: 'text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/20', label: 'Medium' },
-  low:    { icon: AlertCircle,   cls: 'text-blue-400',   bg: 'bg-blue-500/10 border-blue-500/20',  label: 'Low' },
+  high:   { icon: XCircle,       cls: 'text-red-700 dark:text-red-400',    bg: 'bg-red-500/10 border-red-500/20',    label: 'High' },
+  medium: { icon: Warning, cls: 'text-yellow-700 dark:text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/20', label: 'Medium' },
+  low:    { icon: WarningCircle,   cls: 'text-earth-700 dark:text-earth-400',   bg: 'bg-earth-500/10 border-earth-500/20',  label: 'Low' },
 };
 
 function IssueItem({ issue }) {
@@ -155,7 +161,7 @@ function IssueItem({ issue }) {
         <span className={`text-xs font-semibold uppercase tracking-wide ${cfg.cls}`}>
           {cfg.label}
         </span>
-        <p className="text-sm text-neutral-300 mt-0.5">{issue.message}</p>
+        <p className="text-sm text-ink mt-0.5">{issue.message}</p>
       </div>
     </div>
   );
@@ -169,26 +175,26 @@ function KeywordList({ matched, missing }) {
     <div>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 text-xs text-neutral-500 hover:text-neutral-300 transition-colors mb-2"
+        className="flex items-center gap-1.5 text-xs text-muted hover:text-ink transition-colors mb-2"
       >
-        {open ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+        {open ? <CaretUp size={13} /> : <CaretDown size={13} />}
         {open ? 'Hide keywords' : 'Show matched / missing keywords'}
       </button>
       {open && (
         <div className="grid grid-cols-2 gap-3 animate-fade-in">
           <div>
-            <p className="text-xs text-green-400 font-medium mb-1.5">Matched ({matched.length})</p>
+            <p className="text-xs text-earth-700 dark:text-earth-400 font-medium mb-1.5">Matched ({matched.length})</p>
             <div className="flex flex-wrap gap-1.5">
               {matched.slice(0, 12).map((s) => (
-                <span key={s} className="text-xs px-2 py-0.5 bg-green-500/10 text-green-300 rounded-md border border-green-500/20">{s}</span>
+                <span key={s} className="text-xs px-2 py-0.5 bg-earth-500/10 text-earth-700 dark:text-earth-300 rounded-md border border-earth-500/20">{s}</span>
               ))}
             </div>
           </div>
           <div>
-            <p className="text-xs text-red-400 font-medium mb-1.5">Missing ({missing.length})</p>
+            <p className="text-xs text-red-700 dark:text-red-400 font-medium mb-1.5">Missing ({missing.length})</p>
             <div className="flex flex-wrap gap-1.5">
               {missing.slice(0, 12).map((s) => (
-                <span key={s} className="text-xs px-2 py-0.5 bg-red-500/10 text-red-300 rounded-md border border-red-500/20">{s}</span>
+                <span key={s} className="text-xs px-2 py-0.5 bg-red-500/10 text-red-700 dark:text-red-300 rounded-md border border-red-500/20">{s}</span>
               ))}
             </div>
           </div>
@@ -243,9 +249,9 @@ export default function ATSDetail() {
   if (!session) {
     return (
       <div className="text-center py-20">
-        <AlertCircle size={40} className="mx-auto mb-4 text-neutral-600" />
-        <p className="text-neutral-400">Session not found</p>
-        <Link to="/ats" className="text-primary-400 text-sm mt-2 inline-block hover:underline">
+        <WarningCircle size={40} className="mx-auto mb-4 text-muted" />
+        <p className="text-muted">Session not found</p>
+        <Link to="/ats" className="text-primary-700 dark:text-primary-400 text-sm mt-2 inline-block hover:underline">
           Back to ATS Optimizer
         </Link>
       </div>
@@ -259,13 +265,13 @@ export default function ATSDetail() {
     <div className="animate-fade-in max-w-3xl mx-auto">
       {/* ── Header ── */}
       <div className="flex items-center gap-4 mb-6">
-        <Link to="/ats" className="text-neutral-400 hover:text-neutral-200 transition-colors">
+        <Link to="/ats" className="text-muted hover:text-ink transition-colors">
           <ArrowLeft size={20} />
         </Link>
         <div className="flex-1 min-w-0">
-          <h1 className="text-xl font-bold text-white truncate">{session.resumeFileName}</h1>
+          <h1 className="text-xl font-bold text-ink truncate">{session.resumeFileName}</h1>
           {(session.jobTitle || session.company) && (
-            <p className="text-neutral-500 text-xs mt-0.5">
+            <p className="text-muted text-xs mt-0.5">
               {[session.jobTitle, session.company].filter(Boolean).join(' @ ')}
             </p>
           )}
@@ -275,9 +281,9 @@ export default function ATSDetail() {
           {isAnalyzed && !isAnalyzing && (
             <button
               onClick={() => handleAnalyze(true)}
-              className="flex items-center gap-1.5 text-xs text-neutral-400 hover:text-neutral-200 border border-neutral-700 hover:border-neutral-600 px-3 py-1.5 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 text-xs text-muted hover:text-ink border border-line hover:border-line px-3 py-1.5 rounded-lg transition-colors"
             >
-              <RefreshCw size={13} />
+              <ArrowsClockwise size={13} />
               Re-analyze
             </button>
           )}
@@ -286,7 +292,7 @@ export default function ATSDetail() {
               onClick={() => handleAnalyze(false)}
               className="flex items-center gap-2 bg-accent-600 hover:bg-accent-500 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
             >
-              <Zap size={15} />
+              <FileMagnifyingGlass size={15} />
               Run ATS Check
             </button>
           )}
@@ -300,7 +306,7 @@ export default function ATSDetail() {
         <div className="space-y-4 animate-fade-in">
 
           {/* Score overview */}
-          <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 flex flex-col sm:flex-row items-center gap-8">
+          <div className="bg-surface border border-line rounded-xl p-6 flex flex-col sm:flex-row items-center gap-8">
             <ScoreRing score={session.atsScore} />
             <div className="flex-1 space-y-3 w-full">
               {bd && Object.values(bd).map((cat) => (
@@ -311,7 +317,7 @@ export default function ATSDetail() {
 
           {/* Keyword detail */}
           {bd?.keywords && (
-            <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
+            <div className="bg-surface border border-line rounded-xl p-4">
               <KeywordList
                 matched={bd.keywords.matchedSkills ?? []}
                 missing={bd.keywords.missingSkills ?? []}
@@ -321,8 +327,8 @@ export default function ATSDetail() {
 
           {/* Issues */}
           {session.atsIssues?.length > 0 && (
-            <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
-              <h2 className="text-sm font-semibold text-white mb-3">Issues Found</h2>
+            <div className="bg-surface border border-line rounded-xl p-4">
+              <h2 className="text-sm font-semibold text-ink mb-3">Issues Found</h2>
               <div className="space-y-2">
                 {session.atsIssues.map((issue, i) => (
                   <IssueItem key={i} issue={issue} />
@@ -333,13 +339,13 @@ export default function ATSDetail() {
 
           {/* Suggestions */}
           {session.atsSuggestions?.length > 0 && (
-            <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
-              <h2 className="text-sm font-semibold text-white mb-3">Improvement Suggestions</h2>
+            <div className="bg-surface border border-line rounded-xl p-4">
+              <h2 className="text-sm font-semibold text-ink mb-3">Improvement Suggestions</h2>
               <ol className="space-y-2">
                 {session.atsSuggestions.map((sug, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <span className="text-xs font-bold text-accent-400 mt-0.5 w-5 shrink-0">{i + 1}.</span>
-                    <p className="text-sm text-neutral-300">{sug}</p>
+                    <span className="text-xs font-bold text-accent-700 dark:text-accent-400 mt-0.5 w-5 shrink-0">{i + 1}.</span>
+                    <p className="text-sm text-ink">{sug}</p>
                   </li>
                 ))}
               </ol>
@@ -348,8 +354,8 @@ export default function ATSDetail() {
 
           {/* Contact detail badges */}
           {bd?.contactInfo && (
-            <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
-              <h2 className="text-sm font-semibold text-white mb-3">Contact Info Detected</h2>
+            <div className="bg-surface border border-line rounded-xl p-4">
+              <h2 className="text-sm font-semibold text-ink mb-3">Contact Info Detected</h2>
               <div className="flex flex-wrap gap-2">
                 {['hasEmail', 'hasPhone', 'hasLinkedIn'].map((key) => {
                   const label = key === 'hasEmail' ? 'Email' : key === 'hasPhone' ? 'Phone' : 'LinkedIn';
@@ -359,17 +365,17 @@ export default function ATSDetail() {
                       key={key}
                       className={`inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg font-medium border ${
                         ok
-                          ? 'bg-green-500/10 text-green-400 border-green-500/20'
-                          : 'bg-red-500/10 text-red-400 border-red-500/20'
+                          ? 'bg-earth-500/10 text-earth-700 dark:text-earth-400 border-earth-500/20'
+                          : 'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20'
                       }`}
                     >
-                      {ok ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
+                      {ok ? <CheckCircle size={12} /> : <XCircle size={12} />}
                       {label}
                     </span>
                   );
                 })}
                 {bd.length && (
-                  <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg font-medium border bg-neutral-800 text-neutral-400 border-neutral-700">
+                  <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg font-medium border bg-inset text-muted border-line">
                     {bd.length.wordCount} words — {bd.length.feedback}
                   </span>
                 )}
@@ -381,10 +387,10 @@ export default function ATSDetail() {
         /* ── CTA ── */
         <div className="bg-accent-500/5 border border-accent-500/20 rounded-xl p-8 text-center">
           <div className="w-14 h-14 bg-accent-600/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Zap size={26} className="text-accent-400" />
+            <FileMagnifyingGlass size={26} className="text-accent-700 dark:text-accent-400" />
           </div>
-          <h2 className="text-white font-semibold mb-2">ATS Check Ready</h2>
-          <p className="text-neutral-400 text-sm mb-6 max-w-sm mx-auto">
+          <h2 className="text-ink font-semibold mb-2">ATS Check Ready</h2>
+          <p className="text-muted text-sm mb-6 max-w-sm mx-auto">
             Check if your resume will pass Applicant Tracking Systems. We scan for
             section headers, action verbs, quantified achievements, keyword coverage, and more.
           </p>
@@ -392,7 +398,7 @@ export default function ATSDetail() {
             onClick={() => handleAnalyze(false)}
             className="inline-flex items-center gap-2 bg-accent-600 hover:bg-accent-500 text-white font-semibold px-6 py-2.5 rounded-xl transition-colors"
           >
-            <Zap size={16} />
+            <FileMagnifyingGlass size={16} />
             Run ATS Check
           </button>
         </div>

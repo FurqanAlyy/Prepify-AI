@@ -1,12 +1,9 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { env } = require('./env');
 
-// gemini-2.5-flash: latest fast model with enhanced reasoning (2025).
-// Fallback if unavailable: 'gemini-2.0-flash' → 'gemini-1.5-flash'
-const MODEL_ID = 'gemini-2.5-flash';
+const MODEL_ID = env.GEMINI_MODEL;
 
-let _genAI = null;
-let _model = null;
+let model;
 
 /**
  * Lazy-initialize the Gemini client on first use.
@@ -21,9 +18,9 @@ const getModel = () => {
     throw err;
   }
 
-  if (!_model) {
-    _genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY);
-    _model = _genAI.getGenerativeModel({
+  if (!model) {
+    const client = new GoogleGenerativeAI(env.GEMINI_API_KEY);
+    model = client.getGenerativeModel({
       model: MODEL_ID,
       generationConfig: {
         temperature: 0.3,
@@ -33,7 +30,7 @@ const getModel = () => {
     console.log(`✅ Gemini initialized: ${MODEL_ID}`);
   }
 
-  return _model;
+  return model;
 };
 
 module.exports = { getModel, MODEL_ID };

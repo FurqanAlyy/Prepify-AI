@@ -1,4 +1,4 @@
-const pdfParse = require('pdf-parse');
+const { PDFParse } = require('pdf-parse');
 const mammoth = require('mammoth');
 
 /**
@@ -19,8 +19,15 @@ const cleanText = (text) =>
  * @returns {Promise<string>}
  */
 const parsePDF = async (buffer) => {
-  const data = await pdfParse(buffer);
-  return cleanText(data.text);
+  const parser = new PDFParse({ data: buffer });
+  try {
+    const result = await parser.getText();
+    return cleanText(result.pages.map((page) => page.text).join('\n'));
+  } catch (cause) {
+    throw Object.assign(new Error('Could not read this PDF. Upload a readable, unlocked copy.', { cause }), { status: 422 });
+  } finally {
+    await parser.destroy();
+  }
 };
 
 /**

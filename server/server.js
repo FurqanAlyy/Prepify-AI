@@ -25,6 +25,9 @@ connectDB();
 // Security headers
 app.use(helmet());
 
+// Render health probes reach this endpoint without a browser Origin header.
+app.use('/api/health', healthRoute);
+
 // CORS — strict allowlist; CLIENT_URL must be set in production
 const ALLOWED_ORIGINS = env.CLIENT_URL
   ? env.CLIENT_URL.split(',').map((o) => o.trim())
@@ -54,7 +57,7 @@ if (env.NODE_ENV !== 'test') {
   app.use(morgan(env.NODE_ENV === 'development' ? 'dev' : 'combined'));
 }
 
-// Rate limiter applied to all /api routes
+// Rate limiter for application API routes
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100,
@@ -65,7 +68,6 @@ const apiLimiter = rateLimit({
 app.use('/api', apiLimiter);
 
 // ── Routes ──────────────────────────────────────────────────────────────────
-app.use('/api/health', healthRoute);
 app.use('/api', (req, res, next) => {
   if (mongoose.connection.readyState === 1) return next();
   res.status(503).json({ success: false, message: 'Database unavailable. Please try again shortly.' });
